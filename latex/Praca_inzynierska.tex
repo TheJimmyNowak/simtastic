@@ -1,4 +1,4 @@
-\documentclass[12pt,a4paper,twoside]{report}
+\documentclass[11pt,a4paper,twoside,openany]{report}
 
 % Wybierz styl nagłówka rozdziału:
 % 'classic' — Rozdział X (nad tytułem)
@@ -92,8 +92,8 @@
 % Ustawienie niestandardowej numeracji sekcji i podsekcji.
 % Dodanie kropki po numerach (np. z "2.1 Rozdział" na "2.1. Rozdział").
 % Można odkomentować, jeśli chcemy standardową formę numeracji - wtedy odkomentować wszystko poniżej do %%spis treści%%%%
-\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}.} % Numeracja sekcji w formacie: numer_rozdziału.numer_sekcji (np. 2.3.)
-\renewcommand{\thesubsection}{\arabic{chapter}.\arabic{section}.\arabic{subsection}.} % Numeracja podsekcji w formacie: numer_rozdziału.numer_sekcji.numer_podsekcji (np. 2.3.1.)
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}} % Numeracja sekcji w formacie: numer_rozdziału.numer_sekcji (np. 2.3.)
+\renewcommand{\thesubsection}{\arabic{chapter}.\arabic{section}.\arabic{subsection}} % Numeracja podsekcji w formacie: numer_rozdziału.numer_sekcji.numer_podsekcji (np. 2.3.1.)
 
 
 
@@ -103,6 +103,8 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%Tytuły rozdziałów%%%%%%%%%%%%%%%%%%%%%%%
 \usepackage{titlesec}
+\renewcommand{\cftsecaftersnum}{.}% kropka po numerze jest dodawana tylko w spisie i w tytule, aby odwołania \ref jej nie zawierały
+\renewcommand{\cftsubsecaftersnum}{.}
 \renewcommand{\cftchapaftersnum}{.}%ustawia, że po numerze rozdziału w spisie treści pojawi się kropka .
 %\renewcommand{\chaptername}{}
 %\renewcommand{\thechapter}{\arabic{chapter}.} % Dodaje kropkę po numerze rozdziału
@@ -115,14 +117,14 @@
 \ifthenelse{\equal{\chapterstyletype}{classic}}{
   % Styl: Rozdział X (na górze), tytuł pod spodem
   \titleformat{\chapter}[display]
-    {\normalfont\LARGE\bfseries\RaggedRight}
+    {\cfttoctitlefont\RaggedRight}
     {\chaptertitlename\ \thechapter} % np. "Rozdział 1"
     {0pt}
-    {\LARGE}
+    {}
 }{%
   % Styl: X. Tytuł rozdziału (inline) z wiszącym wcięciem i wyrównaniem wielowierszowym
   \titleformat{\chapter}[block]
-    {\normalfont\LARGE\bfseries\RaggedRight}
+    {\cfttoctitlefont\RaggedRight}
     {}
     {0pt}
     {%
@@ -135,21 +137,21 @@
 
 % Styl rozdziału bez numeru (dla Bibliografii, Streszczenia itd.)
 \titleformat{name=\chapter, numberless}[block]
-  {\normalfont\LARGE\bfseries\RaggedRight}
+  {\cfttoctitlefont\RaggedRight}
   {}
   {0pt}
   {\hangindent=1em\hangafter=1}
 
 %styl sekcji
 \titleformat{\section}[hang]
-  {\normalfont\Large\bfseries\RaggedRight} % format
-  {\thesection}               % section number with dot
+  {\normalfont\fontsize{14}{18}\selectfont\bfseries\RaggedRight} % format (14 pt wg szablonu)
+  {\thesection.}               % section number with dot
   {0.3em}                       % space between number and title
   {}                          % before title code
 %styl podsekcji
   \titleformat{\subsection}[hang]
-  {\normalfont\large\bfseries\RaggedRight} % format
-  {\thesubsection}               % section number with dot
+  {\normalfont\normalsize\bfseries\RaggedRight} % format (12 pt, poniżej sekcji 14 pt)
+  {\thesubsection.}               % section number with dot
   {0.3em}                       % space between number and title
   {}                          % before title code
 %stylpodpodsekcji
@@ -165,7 +167,12 @@
 % - lewy margines       = 0pt (brak wcięcia)
 % - odstęp przed tytułem = 0pt (brak pustego miejsca na górze)
 % - odstęp po tytule     = \baselineskip (dokładnie jeden wiersz odstępu przed tekstem)
-\titlespacing*{\chapter}{0pt}{0pt}{\baselineskip}
+% Krój, wielkość i odstęp od góry tytułów rozdziałów są takie same jak w tytule spisu treści (tocloft);
+% -20.75pt kompensuje dodatkowy odstęp, który titlesec wstawia nad tytułem rozdziału.
+\newlength{\chaptertopskip}
+\setlength{\chaptertopskip}{\cftbeforetoctitleskip}
+\addtolength{\chaptertopskip}{-20.75pt}
+\titlespacing*{\chapter}{0pt}{\chaptertopskip}{\baselineskip}
 
 
 %definicje, twierdzenia,...
@@ -261,17 +268,14 @@
 %---------------------------------------------------------------------------------
 %                      SPIS TREŚCI
 %---------------------------------------------------------------------------------
-	\renewcommand{\contentsname}{\LARGE Spis treści}
+	\renewcommand{\contentsname}{Spis treści}
     \setcounter{tocdepth}{1}
-    \tableofcontents
+    {\linespread{1.1}\selectfont\tableofcontents} % mniejsza interlinia tylko w spisie, aby zmieścił się na jednej stronie
     %\setcounter{page}{1} %numeracja stron od 1
 	%\thispagestyle{headings}
-    \cleardoublepage %wymusza rozpoczęcie nowego rozdziału na stronie nieparzystej (prawej); dodaje pustą stronę, jeśli potrzeba
+    \clearpage %każda część od nowej strony (openany: bez wymuszania strony nieparzystej i pustych stron)
     %\clearpage  %kończy bieżącą stronę i wypisuje wszystkie zaległe elementy (np. rysunki, tabele), ale nie wymusza rozpoczęcia nowego rozdziału na stronie nieparzystej
     %\newpage %Wymusza przejście do nowej strony, ale nie kończy otwartych elementów
-
-\input{wykaz_skrotow}
-    \cleardoublepage
 
 %---------------------------------------------------------------------------------
 %                      WSTĘP
@@ -280,279 +284,250 @@
 	\chapter*{Wstęp} 
     \addcontentsline{toc}{chapter}{Wstęp}
 	%\thispagestyle{empty}%strona nie jest numerowana
-Technologie radiowe rozwijają się w dynamicznym tempie, a wraz z nimi pojawiają się nowe rozwiązania wykorzystywane do budowy bezprzewodowych sieci komunikacyjnych. Jednym z przykładów jest technologia LoRa, wykorzystująca modulację o tej samej nazwie, która została wprowadzona na rynek w 2009 roku. Jej charakterystyczne cechy, takie jak duży zasięg transmisji przy niewielkim zużyciu energii, sprawiły, że znalazła zastosowanie między innymi w systemach Internetu Rzeczy oraz rozproszonych sieciach radiowych.
+Technologie radiowe rozwijają się w~dynamicznym tempie, a~wraz z~nimi pojawiają się nowe rozwiązania wykorzystywane do budowy bezprzewodowych sieci komunikacyjnych. Jednym z~przykładów jest technologia LoRa, wykorzystująca modulację o~tej samej nazwie, opracowaną przez francuskie przedsiębiorstwo Cycleo, przejęte w~2012 roku przez firmę Semtech \cite{semtech_about}. Jej charakterystyczne cechy, takie jak duży zasięg transmisji przy niewielkim zużyciu energii, sprawiły, że znalazła zastosowanie między innymi w~systemach Internetu Rzeczy oraz rozproszonych sieciach radiowych.
 
-W ostatnich latach rozwijane są również rozwiązania wykorzystujące LoRa do tworzenia rozproszonych sieci typu mesh, w których poszczególne urządzenia mogą pełnić jednocześnie funkcję nadawczą, odbiorczą oraz pośredniczyć w przekazywaniu danych pomiędzy innymi węzłami. Rozwiązania tego typu zaczęły zyskiwać na znaczeniu około 2020 roku, wraz z pojawieniem się pierwszych projektów umożliwiających budowę praktycznych sieci LoRa Mesh \cite{meshtastic_firmware}.
+W~ostatnich latach rozwijane są również rozwiązania wykorzystujące LoRa do tworzenia rozproszonych sieci typu mesh, w~których poszczególne urządzenia mogą pełnić jednocześnie funkcję nadawczą, odbiorczą oraz pośredniczyć w~przekazywaniu danych pomiędzy innymi węzłami. Protokoły routingu dla sieci LoRa Mesh opisywane są w~literaturze co najmniej od 2018 roku \cite{lundell2018}, a~przeglądy podejść wieloskokowych przedstawiono między innymi w~pracach \cite{cotrim2020, centelles2021}. Repozytorium oprogramowania projektu Meshtastic, którego dotyczy niniejsza praca, założono na początku 2020 roku \cite{meshtastic_firmware}.
 
-Dynamiczny rozwój tego rodzaju sieci powoduje potrzebę opracowania narzędzi pozwalających na analizę ich funkcjonowania w różnych warunkach. Szczególnie istotna jest możliwość badania wpływu liczby i rozmieszczenia węzłów, parametrów transmisji oraz topologii sieci na jej wydajność i niezawodność. W tym celu przydatne są środowiska symulacyjne umożliwiające odwzorowanie zachowania sieci przed jej rzeczywistym wdrożeniem. Dostępność dedykowanych narzędzi pozwalających na symulację specyficznych mechanizmów współczesnych sieci LoRa Mesh jest jednak ograniczona, co stanowi podstawę do podjęcia niniejszego tematu.
+Dynamiczny rozwój tego rodzaju sieci powoduje potrzebę opracowania narzędzi pozwalających na analizę ich funkcjonowania w~różnych warunkach. Szczególnie istotna jest możliwość badania wpływu liczby i~rozmieszczenia węzłów, parametrów transmisji oraz topologii sieci na jej wydajność i~niezawodność. W~tym celu przydatne są środowiska symulacyjne umożliwiające odwzorowanie zachowania sieci przed jej rzeczywistym wdrożeniem. Dostępność dedykowanych narzędzi pozwalających na symulację specyficznych mechanizmów współczesnych sieci LoRa Mesh jest jednak ograniczona, co stanowi podstawę do podjęcia niniejszego tematu.
 
-Celem pracy jest opracowanie symulatora sieci LoRa Mesh opartych na projekcie Meshtastic, pozwalającego badać działanie sieci złożonych z wielu węzłów rozmieszczonych na rzeczywistym terenie, oraz ocena wiarygodności uzyskiwanych wyników przez porównanie ich z działającą siecią. Podstawowym założeniem jest rozdzielenie obu warstw sieci. Warstwa logiczna, czyli routing, retransmisje i role węzłów, nie jest ponownie implementowana, lecz realizowana przez rzeczywiste oprogramowanie Meshtastic uruchamiane w trybie symulacji. Symulowana jest wyłącznie warstwa radiowa: propagacja sygnału z uwzględnieniem ukształtowania terenu i zabudowy, zjawiska losowe w kanale radiowym oraz współdzielenie kanału przez wiele nadajników.
+Celem pracy jest opracowanie symulatora sieci LoRa Mesh opartych na projekcie Meshtastic, pozwalającego badać działanie sieci złożonych z~wielu węzłów rozmieszczonych na rzeczywistym terenie, oraz ocena wiarygodności uzyskiwanych wyników przez porównanie ich z~działającą siecią. Podstawowym założeniem jest rozdzielenie obu warstw sieci. Warstwa logiczna, czyli routing, retransmisje i~role węzłów, nie jest ponownie implementowana, lecz realizowana przez rzeczywiste oprogramowanie Meshtastic uruchamiane w~trybie symulacji. Symulowana jest wyłącznie warstwa radiowa: propagacja sygnału z~uwzględnieniem ukształtowania terenu i~zabudowy, zjawiska losowe w~kanale radiowym oraz współdzielenie kanału przez wiele nadajników.
 
 Zakres pracy obejmuje:
 \begin{itemize}
 \item omówienie podstaw transmisji LoRa, modeli propagacji oraz mechanizmów warstwy logicznej sieci Meshtastic,
 \item przegląd istniejących narzędzi do symulacji sieci LoRa,
-\item projekt i implementację symulatora, obejmującego model łączy oparty na modelu Longley-Rice i danych o budynkach, model współdzielenia kanału, uruchamianie węzłów w kontenerach Docker, interfejs użytkownika z mapą oraz zapis logu symulacji,
-\item kalibrację modelu łączy na danych z polskiej sieci Meshtastic oraz ocenę modelu łączy i routingu na niezależnym zbiorze danych,
-\item sprawdzenie modelu współdzielenia kanału, powtarzalności wyników i skalowalności symulatora.
+\item projekt i~implementację symulatora, obejmującego model łączy oparty na modelu Longley-Rice, numerycznym modelu terenu i~modelach budynków pobieranych automatycznie z~usług Głównego Urzędu Geodezji i~Kartografii (GUGiK), model współdzielenia kanału, uruchamianie węzłów w~kontenerach Docker, interfejs użytkownika z~mapą oraz zapis logu symulacji,
+\item kalibrację modelu łączy na danych z~polskiej sieci Meshtastic oraz ocenę modelu łączy i~routingu na zbiorze danych zarejestrowanym po kalibracji,
+\item sprawdzenie modelu współdzielenia kanału i~powtarzalności wyników.
 \end{itemize}
 
-Praca składa się z czterech rozdziałów. Rozdział pierwszy przedstawia podstawy transmisji LoRa i modelowania strat ścieżki, a rozdział drugi warstwę logiczną sieci Meshtastic oraz istniejące narzędzia symulacyjne. W rozdziale trzecim opisano implementację symulatora, a w rozdziale czwartym jego weryfikację na danych z działającej sieci. Pracę zamyka podsumowanie wyników wraz z ograniczeniami symulatora i kierunkami dalszych prac.
+Praca składa się z~czterech rozdziałów. Rozdział pierwszy przedstawia podstawy transmisji LoRa i~modelowania strat ścieżki, a~rozdział drugi warstwę logiczną sieci Meshtastic oraz istniejące narzędzia symulacyjne. W~rozdziale trzecim opisano implementację symulatora, a~w~rozdziale czwartym jego weryfikację na danych z~działającej sieci. Pracę zamyka podsumowanie wyników wraz z~ograniczeniami symulatora i~kierunkami dalszych prac.
 	
-    \cleardoublepage %
+    \clearpage %
 
 %%%%%%%%%%%%%%%%%%%%% --- Zasadnicza treść rozprawy zaczyna się tutaj --- %%%%%%%%%%%%%%%%%%%%%
 
         \chapter{Podstawy transmisji radiowej LoRa}
 
+W~opracowanym symulatorze warstwa logiczna sieci realizowana jest przez rzeczywiste oprogramowanie Meshtastic, natomiast warstwa radiowa jest w~całości modelowana. To od niej zależy, które węzły mogą się bezpośrednio komunikować, jak długo pakiet zajmuje kanał oraz czy transmisja zostanie poprawnie odebrana. Niniejszy rozdział przedstawia zagadnienia z~zakresu transmisji radiowej, na których opiera się ten model.
+
+W~pierwszej kolejności omówiono modulację LoRa oraz wpływ jej parametrów, czyli szerokości pasma, współczynnika rozpraszania i~współczynnika kodowania, na szybkość transmisji i~czas zajęcia kanału. Następnie przedstawiono budżet łącza radiowego, pozwalający ocenić, czy sygnał nadany przez jeden węzeł zostanie odebrany przez drugi, a~także wpływ zastosowanego sprzętu na margines łącza. Rozdział zamyka przegląd modeli strat ścieżki wraz z~uzasadnieniem wyboru modelu Longley-Rice, uzupełnionego o~dane wysokościowe terenu i~modele budynków, jako podstawy modelu łączy w~symulatorze.
+
 \section{Modulacja LoRa}
-LoRa jest autorską techniką modulacji opatentowaną przez firmę Semtech, stosowaną w komunikacji radiowej. Wykorzystują ją urządzenia o niskim poborze mocy, często zasilane bateryjnie. LoRa korzysta z pasm ISM (przemysłowych, naukowych i medycznych), które nie wymagają licencji – w Europie 433,05–434,79 MHz oraz 863–870 MHz, a w Ameryce Północnej 902–928 MHz. Meshtastic w regionie EU\_868 korzysta z pasma 869,4--869,65 MHz. Technologia ta wywodzi się z metody modulacji CSS (ang. \textit{Chirp Spread Spectrum}), w której szybkość transmisji danych jest obniżana w celu poprawy czułości. Zgodnie z twierdzeniem Shannona-Hartleya \cite{shannon1949}, zwiększenie szerokości pasma poprawia parametry połączenia w odniesieniu do stosunku sygnału do szumu. W systemach wykorzystujących rozpraszanie widma (ang. \textit{Spread Spectrum}) przesyłane dane są mnożone przez sekwencję chipów (zazwyczaj sygnał o częstotliwości znacznie wyższej niż częstotliwość sygnału informacyjnego). Po stronie odbiorczej sygnał jest mnożony przez tę samą sekwencję chipów, co pozwala na odzyskanie oryginalnych danych. W przeciwieństwie do standardowej komunikacji z rozpraszaniem widma, LoRa wykorzystuje sygnał typu „chirp”, czyli sygnał, którego częstotliwość zmienia się w czasie \cite{semtech_an1200_22}.
+LoRa jest autorską techniką modulacji opatentowaną przez firmę Semtech, stosowaną w~komunikacji radiowej. Wykorzystują ją urządzenia o~niskim poborze mocy, często zasilane bateryjnie. LoRa korzysta z~pasm ISM (przemysłowych, naukowych i~medycznych), które nie wymagają licencji – w~Europie 433,05–434,79 MHz oraz 863–870 MHz, a~w~Ameryce Północnej 902–928 MHz. Meshtastic w~regionie EU\_868 korzysta z~pasma 869,4--869,65 MHz. Technologia ta wywodzi się z~metody modulacji CSS (ang. \textit{Chirp Spread Spectrum}), w~której szybkość transmisji danych jest obniżana w~celu poprawy czułości. Z~twierdzenia Shannona-Hartleya \cite{shannon1949}, \(C = B \log_2(1 + S/N)\), wynika, że przy ustalonej przepływności \(C\) poszerzenie pasma \(B\) pozwala pracować przy niższym stosunku sygnału do szumu \(S/N\), także poniżej poziomu szumu. W~systemach wykorzystujących rozpraszanie widma (ang. \textit{Spread Spectrum}) przesyłane dane są mnożone przez sekwencję chipów (zazwyczaj sygnał o~częstotliwości znacznie wyższej niż częstotliwość sygnału informacyjnego). Po stronie odbiorczej sygnał jest mnożony przez tę samą sekwencję chipów, co pozwala na odzyskanie oryginalnych danych. W~przeciwieństwie do standardowej komunikacji z~rozpraszaniem widma, LoRa wykorzystuje sygnał typu „chirp”, czyli sygnał, którego częstotliwość zmienia się w~czasie \cite{semtech_an1200_22}.
 
 \begin{itemize}
     \item \textbf{Częstotliwość środkowa} – częstotliwość, wokół której transmitowany jest sygnał.
-    \item \textbf{Szerokość pasma} – w technice radiowej (RF) jest to zakres częstotliwości (mierzony w hercach) zajmowany przez sygnał.
-    \item \textbf{Współczynnik rozpraszania (ang. \textit{Spreading Factor})} – w typowych zastosowaniach przyjmuje wartości od 7 do 12, a nowsze układy SX126x obsługują również wartości 5 i 6; parametr ten wpływa na szybkość transmisji danych, czas zajętości kanału (ang. \textit{airtime}), czas pracy na baterii oraz czułość odbiornika.
+    \item \textbf{Szerokość pasma} – w~technice radiowej (RF) jest to zakres częstotliwości (mierzony w~hercach) zajmowany przez sygnał.
+    \item \textbf{Współczynnik rozpraszania (ang. \textit{Spreading Factor})} – w~typowych zastosowaniach przyjmuje wartości od 7 do 12, a~nowsze układy SX126x obsługują również wartości 5 i~6; parametr ten wpływa na szybkość transmisji danych, czas zajętości kanału (ang. \textit{airtime}), czas pracy na baterii oraz czułość odbiornika.
     \item \textbf{Współczynnik kodowania (ang. \textit{Code Rate})} – określa stosunek liczby bitów niosących użyteczną informację do łącznej liczby bitów po dodaniu nadmiarowych bitów korekcji błędów; zapis 4/5 oznacza, że na każde 4 bity danych przesyłanych jest 5 bitów.
 \end{itemize}
 
 \section{Wpływ doboru parametrów na szybkość transmisji}
 
-Jednym z istotnych zagadnień podczas projektowania sieci LoRa jest dobór parametrów transmisji, ponieważ mają one bezpośredni wpływ na szybkość przesyłania danych, czas zajęcia kanału oraz zasięg łączności. Do najważniejszych parametrów należą szerokość pasma (\(BW\)), współczynnik rozpraszania (\(SF\)) oraz współczynnik kodowania (\(CR\)).
+Jednym z~istotnych zagadnień podczas projektowania sieci LoRa jest dobór parametrów transmisji, ponieważ mają one bezpośredni wpływ na szybkość przesyłania danych, czas zajęcia kanału oraz zasięg łączności. Do najważniejszych parametrów należą szerokość pasma (\(BW\)), współczynnik rozpraszania (\(SF\)) oraz współczynnik kodowania (\(CR\)).
 
-Modulacja LoRa jest odmianą modulacji z widmem rozproszonym z wykorzystaniem świergotów (ang. \textit{Chirp Spread Spectrum}, CSS). Symbolem jest w niej pojedynczy świergot, czyli sygnał, którego częstotliwość zmienia się liniowo w obrębie całego pasma \(BW\). Informację niesie przesunięcie częstotliwości początkowej świergotu, które może przyjąć jedną z \(2^{SF}\) wartości, dzięki czemu jeden symbol przenosi \(SF\) bitów \cite{semtech_an1200_22}.
+Modulacja LoRa jest odmianą modulacji z~widmem rozproszonym z~wykorzystaniem świergotów (ang. \textit{Chirp Spread Spectrum}, CSS). Symbolem jest w~niej pojedynczy świergot, czyli sygnał, którego częstotliwość zmienia się liniowo w~obrębie całego pasma \(BW\). Informację niesie przesunięcie częstotliwości początkowej świergotu, które może przyjąć jedną z \(2^{SF}\) wartości, dzięki czemu jeden symbol przenosi \(SF\) bitów \cite{semtech_an1200_22}.
 
-Szybkość symbolowa w modulacji LoRa określana jest zależnością:
+Przebieg sygnału LoRa przedstawiono na rysunku~\ref{rys:lora_sygnal}. Ramka rozpoczyna się preambułą złożoną z~jednakowych, nieprzesuniętych świergotów, po której następują dwa symbole słowa synchronizacji oraz świergoty odwrotne, o~częstotliwości malejącej. Pozwalają one odbiornikowi wykryć ramkę i~zsynchronizować się z~nią w~czasie i~częstotliwości. Kolejne symbole niosą dane. Częstotliwość każdego z~nich rośnie od wartości zależnej od przesyłanego symbolu, a~po osiągnięciu górnej granicy pasma przeskakuje do dolnej.
 
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{rysunki/lora_sygnal.pdf}
+\caption{Sygnał LoRa: a) poglądowy przebieg świergotu preambuły i~symbolu danych, b) częstotliwość chwilowa ramki dla SF7 i \(BW\) = 125~kHz, c) czas trwania symbolu dla SF7, SF9 i~SF11 przy \(BW\) = 250~kHz. Opracowanie własne na podstawie \cite{semtech_an1200_22}}
+\label{rys:lora_sygnal}
+\end{figure}
+
+Szybkość symbolowa w~modulacji LoRa określana jest zależnością:
 	\begin{equation}\label{R_S}
-        R_S = \frac{BW}{2^{SF}}
+        R_S = \frac{BW}{2^{SF}},
     \end{equation}
-
-gdzie \(R_S\) oznacza szybkość transmisji symboli w symbolach na sekundę, natomiast \(BW\) oznacza szerokość pasma sygnału. Zależność ta pokazuje, że zwiększenie szerokości pasma powoduje proporcjonalny wzrost szybkości symbolowej. Z kolei zwiększenie współczynnika rozpraszania powoduje wykładniczy spadek szybkości symbolowej.
+gdzie \(R_S\) oznacza szybkość transmisji symboli w~symbolach na sekundę, natomiast \(BW\) oznacza szerokość pasma sygnału. Zależność ta pokazuje, że zwiększenie szerokości pasma powoduje proporcjonalny wzrost szybkości symbolowej. Z~kolei zwiększenie współczynnika rozpraszania powoduje wykładniczy spadek szybkości symbolowej.
 
 Czas trwania pojedynczego symbolu można wyznaczyć jako odwrotność szybkości symbolowej:
-
 	\begin{equation}\label{T_S}
-        T_S = \frac{1}{R_S} = \frac{2^{SF}}{BW}
+        T_S = \frac{1}{R_S} = \frac{2^{SF}}{BW}.
     \end{equation}
-
-Wzrost wartości \(SF\) powoduje więc wydłużenie czasu transmisji pojedynczego symbolu. Jest to jedna z podstawowych zależności wpływających na charakterystykę transmisji LoRa. Wyższe wartości \(SF\) zwiększają odporność transmisji i umożliwiają uzyskanie większego zasięgu, jednak odbywa się to kosztem szybkości transmisji oraz zwiększenia czasu zajęcia kanału.
+Wzrost wartości \(SF\) powoduje więc wydłużenie czasu transmisji pojedynczego symbolu. Zwiększenie \(SF\) o~2 wydłuża symbol czterokrotnie (rysunek~\ref{rys:lora_sygnal}c). Jest to jedna z~podstawowych zależności wpływających na charakterystykę transmisji LoRa. Wyższe wartości \(SF\) zwiększają odporność transmisji i~umożliwiają uzyskanie większego zasięgu, jednak odbywa się to kosztem szybkości transmisji oraz zwiększenia czasu zajęcia kanału.
 
 Przybliżoną szybkość transmisji danych można określić za pomocą zależności:
-
 	\begin{equation}\label{R_b}
-        R_b = SF \cdot \frac{BW}{2^{SF}} \cdot CR
+        R_b = SF \cdot \frac{BW}{2^{SF}} \cdot CR,
     \end{equation}
-
 gdzie \(R_b\) oznacza szybkość transmisji bitów, a \(CR\) współczynnik kodowania stosowany przez mechanizm korekcji błędów. Wartość \(CR\) może przyjmować wartości od \(4/5\) do \(4/8\). Zmniejszenie wartości \(CR\), na przykład z \(4/5\) do \(4/8\), oznacza zastosowanie większej ilości nadmiarowych danych przeznaczonych do korekcji błędów, co poprawia odporność transmisji, lecz jednocześnie zmniejsza efektywną szybkość przesyłania danych.
 
-W modulacji LoRa każdy symbol jest reprezentowany przez \(2^{SF}\) chipów. Szybkość transmisji chipów określana jest zależnością:
-
+W~modulacji LoRa każdy symbol jest reprezentowany przez \(2^{SF}\) chipów. Szybkość transmisji chipów określana jest zależnością:
 	\begin{equation}\label{R_C}
-        R_C = R_S \cdot 2^{SF}
+        R_C = R_S \cdot 2^{SF}.
     \end{equation}
-
 Po podstawieniu równania opisującego szybkość symbolową otrzymuje się:
-
 	\begin{equation}\label{wzór}
-        R_C = \frac{BW}{2^{SF}}\cdot 2^{SF}=BW
+        R_C = \frac{BW}{2^{SF}}\cdot 2^{SF}=BW.
     \end{equation}
+Oznacza to, że szybkość chipowa jest bezpośrednio równa szerokości pasma. Zwiększenie \(SF\) nie zmienia zatem szybkości generowania chipów, lecz powoduje zwiększenie liczby chipów przypadających na pojedynczy symbol, a~w~konsekwencji wydłużenie czasu jego transmisji.
 
-Oznacza to, że szybkość chipowa jest bezpośrednio równa szerokości pasma. Zwiększenie \(SF\) nie zmienia zatem szybkości generowania chipów, lecz powoduje zwiększenie liczby chipów przypadających na pojedynczy symbol, a w konsekwencji wydłużenie czasu jego transmisji.
-
-Powyższe zależności pokazują występowanie kompromisu pomiędzy szybkością transmisji a parametrami odpowiedzialnymi za odporność i zasięg transmisji. Zwiększenie \(SF\) pozwala na uzyskanie większego zasięgu kosztem przepływności i czasu zajęcia kanału, natomiast zwiększenie \(BW\) pozwala zwiększyć szybkość transmisji kosztem zmniejszenia odporności na wąskopasmowe zakłócenia. Dobór parametrów transmisji powinien być zatem uzależniony od wymagań konkretnej sieci oraz warunków propagacyjnych.
+Powyższe zależności pokazują występowanie kompromisu pomiędzy szybkością transmisji a~parametrami odpowiedzialnymi za odporność i~zasięg transmisji. Zwiększenie \(SF\) pozwala na uzyskanie większego zasięgu kosztem przepływności i~czasu zajęcia kanału, natomiast zwiększenie \(BW\) pozwala zwiększyć szybkość transmisji kosztem czułości odbiornika, ponieważ szerszy kanał przepuszcza więcej szumu: każde podwojenie \(BW\) podnosi jego poziom o~około 3 dB. Dobór parametrów transmisji powinien być zatem uzależniony od wymagań konkretnej sieci oraz warunków propagacyjnych.
 
 \section{Budżet łącza radiowego oraz wpływ sprzętu}
 
-Budżet łącza radiowego (ang. \textit{link budget}) jest zestawieniem wszystkich zysków i strat mocy występujących podczas transmisji sygnału pomiędzy nadajnikiem a odbiornikiem. Pozwala on oszacować moc sygnału docierającego do wejścia odbiornika oraz określić, czy przy założonych parametrach transmisja może zostać poprawnie odebrana.
+Budżet łącza radiowego (ang. \textit{link budget}) jest zestawieniem wszystkich zysków i~strat mocy występujących podczas transmisji sygnału pomiędzy nadajnikiem a~odbiornikiem. Pozwala on oszacować moc sygnału docierającego do wejścia odbiornika oraz określić, czy przy założonych parametrach transmisja może zostać poprawnie odebrana.
 
-Moc sygnału na wejściu odbiornika można w uproszczeniu określić za pomocą zależności:
-
+Moc sygnału na wejściu odbiornika można w~uproszczeniu określić za pomocą zależności:
 	\begin{equation}\label{linkbudget}
-        P_{RX} = P_{TX} + G_{TX} - L_{TX} - L_{FS} - L_M + G_{RX} - L_{RX}
+        P_{RX} = P_{TX} + G_{TX} - L_{TX} - L_{FS} - L_M + G_{RX} - L_{RX},
     \end{equation}
-
 gdzie:
 
 \begin{itemize}
 \item \(P_{RX}\) -- moc sygnału na wejściu odbiornika [dBm],
 \item \(P_{TX}\) -- moc wyjściowa nadajnika [dBm],
 \item \(G_{TX}\) -- zysk anteny nadawczej [dBi],
-\item \(L_{TX}\) -- straty w torze nadawczym [dB],
-\item \(L_{FS}\) -- tłumienie propagacyjne w wolnej przestrzeni (ang. \textit{Free Space Path Loss}) [dB],
+\item \(L_{TX}\) -- straty w~torze nadawczym [dB],
+\item \(L_{FS}\) -- tłumienie propagacyjne w~wolnej przestrzeni (ang. \textit{Free Space Path Loss}) [dB],
 \item \(L_M\) -- dodatkowe straty propagacyjne [dB],
 \item \(G_{RX}\) -- zysk anteny odbiorczej [dBi],
-\item \(L_{RX}\) -- straty w torze odbiorczym [dB].
+\item \(L_{RX}\) -- straty w~torze odbiorczym [dB].
 \end{itemize}
 
-Tłumienie w wolnej przestrzeni można wyznaczyć na podstawie częstotliwości oraz odległości pomiędzy nadajnikiem i odbiornikiem:
-
+Tłumienie w~wolnej przestrzeni można wyznaczyć na podstawie częstotliwości oraz odległości pomiędzy nadajnikiem i~odbiornikiem:
 	\begin{equation}\label{L_FS}
-        L_{FS} = 20\log_{10}(d) + 20\log_{10}(f) + 32{,}44
+        L_{FS} = 20\log_{10}(d) + 20\log_{10}(f) + 32{,}44,
     \end{equation}
+gdzie \(d\) oznacza odległość pomiędzy urządzeniami wyrażoną w~kilometrach, a \(f\) częstotliwość w~megahercach.
 
-gdzie \(d\) oznacza odległość pomiędzy urządzeniami wyrażoną w kilometrach, a \(f\) częstotliwość w megahercach.
+W~rzeczywistym środowisku propagacja sygnału jest bardziej złożona niż model wolnej przestrzeni. Na poziom odbieranego sygnału wpływają między innymi przeszkody terenowe i~zabudowa, odbicia, wielodrogowość, warunki atmosferyczne oraz niedopasowanie polaryzacji anten. Z~tego powodu w~praktycznych obliczeniach należy uwzględnić dodatkowy margines lub straty propagacyjne oznaczone jako \(L_M\) \cite{rappaport2002}.
 
-W rzeczywistym środowisku propagacja sygnału jest bardziej złożona niż model wolnej przestrzeni. Na poziom odbieranego sygnału wpływają między innymi przeszkody terenowe i zabudowa, odbicia, wielodrogowość, warunki atmosferyczne oraz niedopasowanie polaryzacji anten. Z tego powodu w praktycznych obliczeniach należy uwzględnić dodatkowy margines lub straty propagacyjne oznaczone jako \(L_M\) \cite{rappaport2002}.
+Istotnym elementem budżetu łącza jest również zastosowany sprzęt. Zwiększenie mocy nadajnika bezpośrednio zwiększa moc sygnału docierającego do odbiornika, jednak jego wpływ na zasięg nie jest liniowy. Przykładowo zwiększenie mocy nadajnika z~1 W~do 2 W~oznacza wzrost mocy o~około 3 dB, a~nie dwukrotne zwiększenie zasięgu. Z~punktu widzenia budżetu łącza taki wzrost odpowiada jedynie dodaniu 3 dB do bilansu energetycznego.
 
-Istotnym elementem budżetu łącza jest również zastosowany sprzęt. Zwiększenie mocy nadajnika bezpośrednio zwiększa moc sygnału docierającego do odbiornika, jednak jego wpływ na zasięg nie jest liniowy. Przykładowo zwiększenie mocy nadajnika z 1 W do 2 W oznacza wzrost mocy o około 3 dB, a nie dwukrotne zwiększenie zasięgu. Z punktu widzenia budżetu łącza taki wzrost odpowiada jedynie dodaniu 3 dB do bilansu energetycznego.
+Duże znaczenie mają również anteny. Ich zysk wpływa bezpośrednio na budżet łącza, przy czym istotne jest nie tylko zastosowanie anteny o~określonym zysku, ale również jej prawidłowe umiejscowienie, orientacja oraz zgodność polaryzacji anten nadawczej i~odbiorczej. Straty występujące w~przewodach koncentrycznych, złączach oraz innych elementach toru radiowego zmniejszają natomiast moc sygnału, która może zostać wypromieniowana lub odebrana.
 
-Duże znaczenie mają również anteny. Ich zysk wpływa bezpośrednio na budżet łącza, przy czym istotne jest nie tylko zastosowanie anteny o określonym zysku, ale również jej prawidłowe umiejscowienie, orientacja oraz zgodność polaryzacji anten nadawczej i odbiorczej. Straty występujące w przewodach koncentrycznych, złączach oraz innych elementach toru radiowego zmniejszają natomiast moc sygnału, która może zostać wypromieniowana lub odebrana.
-
-W przypadku sieci LoRa szczególne znaczenie ma także czułość odbiornika. O poprawności transmisji nie decyduje wyłącznie moc odebranego sygnału \(P_{RX}\), lecz również jego relacja względem minimalnego poziomu sygnału wymaganego przez odbiornik dla zastosowanych parametrów modulacji. Różnica pomiędzy mocą odebranego sygnału a czułością odbiornika stanowi margines łącza:
-
+W~przypadku sieci LoRa szczególne znaczenie ma także czułość odbiornika. O~poprawności transmisji nie decyduje wyłącznie moc odebranego sygnału \(P_{RX}\), lecz również jego relacja względem minimalnego poziomu sygnału wymaganego przez odbiornik dla zastosowanych parametrów modulacji. Różnica pomiędzy mocą odebranego sygnału a~czułością odbiornika stanowi margines łącza:
 	\begin{equation}\label{M}
-        M = P_{RX} - S_{RX}
+        M = P_{RX} - S_{RX},
     \end{equation}
-
 gdzie \(M\) oznacza margines łącza [dB], a \(S_{RX}\) czułość odbiornika [dBm]. Dodatni margines oznacza, że poziom odebranego sygnału znajduje się powyżej deklarowanej czułości odbiornika. Im większy jest margines, tym większa jest odporność połączenia na dodatkowe straty wynikające ze zmiennych warunków propagacyjnych.
 
-Właściwy dobór elementów sprzętowych może zatem znacząco wpłynąć na rzeczywisty zasięg sieci LoRa. Zastosowanie anten o odpowiednim zysku, ograniczenie strat w torze radiowym oraz wykorzystanie urządzeń o wysokiej czułości odbiornika może przynieść większą poprawę parametrów łącza niż samo zwiększenie mocy nadajnika. Jest to szczególnie istotne w sieciach mesh, w których jakość poszczególnych połączeń pomiędzy węzłami wpływa na możliwość przekazywania danych przez kolejne węzły.
+Właściwy dobór elementów sprzętowych może zatem znacząco wpłynąć na rzeczywisty zasięg sieci LoRa. Zastosowanie anten o~odpowiednim zysku, ograniczenie strat w~torze radiowym oraz wykorzystanie urządzeń o~wysokiej czułości odbiornika może przynieść większą poprawę parametrów łącza niż samo zwiększenie mocy nadajnika. Jest to szczególnie istotne w~sieciach mesh, w~których jakość poszczególnych połączeń pomiędzy węzłami wpływa na możliwość przekazywania danych przez kolejne węzły.
 
 \section{Modelowanie strat ścieżki}
 
-Straty ścieżki (ang. \textit{path loss}) określają zmniejszenie mocy sygnału radiowego podczas jego propagacji pomiędzy nadajnikiem a odbiornikiem. Ich wartość zależy między innymi od częstotliwości, odległości pomiędzy urządzeniami, wysokości anten oraz charakterystyki środowiska, w którym odbywa się transmisja. Dokładne określenie strat propagacyjnych jest istotnym elementem modelowania sieci radiowych, ponieważ bezpośrednio wpływa na przewidywany poziom sygnału odbieranego przez poszczególne węzły.
+Straty ścieżki (ang. \textit{path loss}) określają zmniejszenie mocy sygnału radiowego podczas jego propagacji pomiędzy nadajnikiem a~odbiornikiem. Ich wartość zależy między innymi od częstotliwości, odległości pomiędzy urządzeniami, wysokości anten oraz charakterystyki środowiska, w~którym odbywa się transmisja. Dokładne określenie strat propagacyjnych jest istotnym elementem modelowania sieci radiowych, ponieważ bezpośrednio wpływa na przewidywany poziom sygnału odbieranego przez poszczególne węzły.
 
-Modele strat ścieżki można podzielić na trzy podstawowe grupy: modele statystyczne, deterministyczne oraz hybrydowe (półempiryczne) \cite{neskovic2000}. Modele statystyczne opracowywane są na podstawie wyników pomiarów przeprowadzonych w określonym środowisku. Ich zaletą jest stosunkowo niewielka złożoność obliczeniowa, jednak ich dokładność może znacząco zmniejszać się w przypadku zastosowania w środowisku różniącym się od tego, dla którego zostały opracowane.
+Modele strat ścieżki można podzielić na trzy podstawowe grupy: modele statystyczne, deterministyczne oraz hybrydowe (półempiryczne) \cite{neskovic2000}. Modele statystyczne opracowywane są na podstawie wyników pomiarów przeprowadzonych w~określonym środowisku. Ich zaletą jest stosunkowo niewielka złożoność obliczeniowa, jednak ich dokładność może znacząco zmniejszać się w~przypadku zastosowania w~środowisku różniącym się od tego, dla którego zostały opracowane.
 
-Modele deterministyczne wykorzystują fizyczne prawa opisujące propagację fal radiowych. Uwzględniają między innymi geometrię obszaru, przeszkody znajdujące się pomiędzy nadajnikiem i odbiornikiem oraz zjawiska takie jak odbicie, dyfrakcja czy rozpraszanie. Pozwalają dzięki temu dokładniej odwzorować rzeczywiste warunki propagacji, jednak zazwyczaj wymagają większej liczby danych wejściowych i większej mocy obliczeniowej.
+Modele deterministyczne wykorzystują fizyczne prawa opisujące propagację fal radiowych. Uwzględniają między innymi geometrię obszaru, przeszkody znajdujące się pomiędzy nadajnikiem i~odbiornikiem oraz zjawiska takie jak odbicie, dyfrakcja czy rozpraszanie. Pozwalają dzięki temu dokładniej odwzorować rzeczywiste warunki propagacji, jednak zazwyczaj wymagają większej liczby danych wejściowych i~większej mocy obliczeniowej.
 
-Modele hybrydowe łączą elementy podejścia deterministycznego i statystycznego. Wykorzystują informacje dotyczące fizycznych warunków propagacji, takich jak profil terenu, a jednocześnie uwzględniają statystyczny charakter niektórych zjawisk występujących podczas transmisji. Pozwala to uzyskać kompromis pomiędzy dokładnością modelowania a złożonością obliczeniową, co jest szczególnie istotne w przypadku symulacji obejmujących dużą liczbę węzłów.
+Modele hybrydowe łączą elementy podejścia deterministycznego i~statystycznego. Wykorzystują informacje dotyczące fizycznych warunków propagacji, takich jak profil terenu, a~jednocześnie uwzględniają statystyczny charakter niektórych zjawisk występujących podczas transmisji. Pozwala to uzyskać kompromis pomiędzy dokładnością modelowania a~złożonością obliczeniową, co jest szczególnie istotne w~przypadku symulacji obejmujących dużą liczbę węzłów.
 
-Do prostych modeli strat ścieżki należy model propagacji w wolnej przestrzeni. Zakłada on brak przeszkód pomiędzy nadajnikiem i odbiornikiem oraz brak wpływu odbić i innych zjawisk charakterystycznych dla rzeczywistego środowiska. Straty w wolnej przestrzeni można wyznaczyć za pomocą wzoru~\eqref{L_FS}. Model ten jest prosty i charakteryzuje się bardzo małą złożonością obliczeniową, jednak nie uwzględnia rzeczywistego ukształtowania terenu ani znajdujących się na drodze sygnału przeszkód.
+Do prostych modeli strat ścieżki należy model propagacji w~wolnej przestrzeni. Zakłada on brak przeszkód pomiędzy nadajnikiem i~odbiornikiem oraz brak wpływu odbić i~innych zjawisk charakterystycznych dla rzeczywistego środowiska. Straty w~wolnej przestrzeni można wyznaczyć za pomocą wzoru~\eqref{L_FS}. Model ten jest prosty i~charakteryzuje się bardzo małą złożonością obliczeniową, jednak nie uwzględnia rzeczywistego ukształtowania terenu ani znajdujących się na drodze sygnału przeszkód.
 
-Bardziej rozbudowane modele wykorzystują informacje o charakterystyce środowiska. Przykładem modeli statystycznych są modele Okumura-Hata \cite{okumura1968,hata1980} oraz COST-231 \cite{cost231}, które zostały opracowane na podstawie wyników pomiarów propagacji fal radiowych. Modele te mogą zapewniać dobre rezultaty w określonych typach środowisk, takich jak obszary miejskie, podmiejskie lub wiejskie, jednak ich zastosowanie jest ograniczone przez zakres częstotliwości, odległości oraz warunki, dla których zostały opracowane.
+Bardziej rozbudowane modele wykorzystują informacje o~charakterystyce środowiska. Przykładem modeli statystycznych są modele Okumura-Hata \cite{okumura1968,hata1980} oraz COST-231 \cite{cost231}, które zostały opracowane na podstawie wyników pomiarów propagacji fal radiowych. Modele te mogą zapewniać dobre rezultaty w~określonych typach środowisk, takich jak obszary miejskie, podmiejskie lub wiejskie, jednak ich zastosowanie jest ograniczone przez zakres częstotliwości, odległości oraz warunki, dla których zostały opracowane.
 
-W przypadku symulacji sieci rozmieszczonych na dużym obszarze istotne staje się uwzględnienie rzeczywistego ukształtowania terenu. W takiej sytuacji zastosowanie znajduje model Longley-Rice, znany również jako \textit{Irregular Terrain Model} (ITM) \cite{longley1968}. Model został opracowany w celu prognozowania propagacji fal radiowych w środowisku o nieregularnym ukształtowaniu terenu. W odróżnieniu od prostych modeli empirycznych wykorzystuje informacje dotyczące profilu terenu pomiędzy nadajnikiem i odbiornikiem, a także parametry opisujące środowisko propagacyjne.
+W~przypadku symulacji sieci rozmieszczonych na dużym obszarze istotne staje się uwzględnienie rzeczywistego ukształtowania terenu. W~takiej sytuacji zastosowanie znajduje model Longley-Rice, znany również jako \textit{Irregular Terrain Model} (ITM) \cite{longley1968}. Model został opracowany w~celu prognozowania propagacji fal radiowych w~środowisku o~nieregularnym ukształtowaniu terenu. W~odróżnieniu od prostych modeli empirycznych wykorzystuje informacje dotyczące profilu terenu pomiędzy nadajnikiem i~odbiornikiem, a~także parametry opisujące środowisko propagacyjne.
 
-Model Longley-Rice uwzględnia kilka mechanizmów mających wpływ na propagację sygnału, w tym propagację w wolnej przestrzeni, dyfrakcję, odbicia od powierzchni Ziemi oraz wpływ krzywizny Ziemi. Model uwzględnia również właściwości elektryczne powierzchni oraz parametry atmosferyczne. W zależności od warunków propagacji możliwe jest uwzględnienie różnych mechanizmów dominujących na danym odcinku trasy pomiędzy nadajnikiem i odbiornikiem.
+Model Longley-Rice uwzględnia kilka mechanizmów mających wpływ na propagację sygnału, w~tym propagację w~wolnej przestrzeni, dyfrakcję, odbicia od powierzchni Ziemi oraz wpływ krzywizny Ziemi. Model uwzględnia również właściwości elektryczne powierzchni oraz parametry atmosferyczne. W~zależności od warunków propagacji możliwe jest uwzględnienie różnych mechanizmów dominujących na danym odcinku trasy pomiędzy nadajnikiem i~odbiornikiem.
 
-Istotną cechą modelu Longley-Rice jest możliwość wykorzystania rzeczywistego profilu terenu. Dla określonej pary nadajnik--odbiornik model może otrzymać informacje o wysokości terenu w kolejnych punktach znajdujących się pomiędzy obiema antenami. Pozwala to uwzględnić sytuacje, w których bezpośrednia droga pomiędzy węzłami jest częściowo lub całkowicie zasłonięta przez wzniesienia terenu. Jest to szczególnie istotne w przypadku sieci radiowych rozmieszczonych na dużym obszarze, gdzie różnice wysokości mogą znacząco wpływać na możliwość nawiązania łączności.
+Istotną cechą modelu Longley-Rice jest możliwość wykorzystania rzeczywistego profilu terenu. Dla określonej pary nadajnik--odbiornik model może otrzymać informacje o~wysokości terenu w~kolejnych punktach znajdujących się pomiędzy obiema antenami. Pozwala to uwzględnić sytuacje, w~których bezpośrednia droga pomiędzy węzłami jest częściowo lub całkowicie zasłonięta przez wzniesienia terenu. Jest to szczególnie istotne w~przypadku sieci radiowych rozmieszczonych na dużym obszarze, gdzie różnice wysokości mogą znacząco wpływać na możliwość nawiązania łączności.
 
-Do podstawowych danych wejściowych modelu Longley-Rice należą między innymi częstotliwość pracy, odległość pomiędzy nadajnikiem i odbiornikiem, wysokości anten oraz profil terenu. Dodatkowo model może uwzględniać parametry środowiska, takie jak przewodność i przenikalność elektryczna powierzchni, współczynnik załamania atmosferycznego oraz charakterystykę klimatyczną obszaru. Wynikiem obliczeń jest między innymi przewidywana wartość strat propagacyjnych, która może następnie zostać wykorzystana do wyznaczenia mocy sygnału docierającego do odbiornika.
+Do podstawowych danych wejściowych modelu Longley-Rice należą między innymi częstotliwość pracy, odległość pomiędzy nadajnikiem i~odbiornikiem, wysokości anten oraz profil terenu. Dodatkowo model może uwzględniać parametry środowiska, takie jak przewodność i~przenikalność elektryczna powierzchni, współczynnik załamania atmosferycznego oraz charakterystykę klimatyczną obszaru. Wynikiem obliczeń jest między innymi przewidywana wartość strat propagacyjnych, która może następnie zostać wykorzystana do wyznaczenia mocy sygnału docierającego do odbiornika.
 
-W niniejszej pracy do modelowania strat propagacyjnych wykorzystano model Longley-Rice. Jego wybór wynika przede wszystkim z charakteru symulowanej sieci. Węzły sieci LoRa mogą być rozmieszczone na znacznym obszarze, a ich wzajemna widoczność radiowa może być silnie uzależniona od ukształtowania terenu. Zastosowanie modelu uwzględniającego profil terenu pozwala zatem uzyskać bardziej realistyczne wyniki niż wykorzystanie wyłącznie modelu propagacji w wolnej przestrzeni lub prostego modelu empirycznego.
+W~niniejszej pracy do modelowania strat propagacyjnych wykorzystano model Longley-Rice. Jego wybór wynika przede wszystkim z~charakteru symulowanej sieci. Węzły sieci LoRa mogą być rozmieszczone na znacznym obszarze, a~ich wzajemna widoczność radiowa może być silnie uzależniona od ukształtowania terenu. Zastosowanie modelu uwzględniającego profil terenu pozwala zatem uzyskać bardziej realistyczne wyniki niż wykorzystanie wyłącznie modelu propagacji w~wolnej przestrzeni lub prostego modelu empirycznego.
 
-Wybór modelu Longley-Rice pozwala również zachować rozsądny kompromis pomiędzy dokładnością odwzorowania warunków propagacyjnych a złożonością obliczeniową symulatora. Jest to szczególnie istotne w przypadku sieci mesh, w których liczba potencjalnych połączeń pomiędzy węzłami rośnie wraz z liczbą urządzeń. Dla każdej pary węzłów możliwe jest wyznaczenie strat propagacyjnych, a następnie, na podstawie mocy nadajnika, zysków anten oraz czułości odbiornika, określenie możliwości nawiązania połączenia radiowego.
+Wybór modelu Longley-Rice pozwala również zachować rozsądny kompromis pomiędzy dokładnością odwzorowania warunków propagacyjnych a~złożonością obliczeniową symulatora. Jest to szczególnie istotne w~przypadku sieci mesh, w~których liczba potencjalnych połączeń pomiędzy węzłami rośnie wraz z~liczbą urządzeń. Dla każdej pary węzłów możliwe jest wyznaczenie strat propagacyjnych, a~następnie, na podstawie mocy nadajnika, zysków anten oraz czułości odbiornika, określenie możliwości nawiązania połączenia radiowego.
 
-Otrzymana wartość strat propagacyjnych może zostać następnie wykorzystana w obliczeniach budżetu łącza ze wzoru~\eqref{linkbudget}. W pracy wykorzystano gotową implementację modelu w bibliotece itmlogic \cite{oughton2020}, a profil terenu wyznaczany jest na podstawie numerycznego modelu terenu Shuttle Radar Topography Mission (SRTM) \cite{farr2007}. Model Longley-Rice nie uwzględnia pojedynczych budynków, dlatego w symulatorze uzupełniono go o stratę dyfrakcyjną na zabudowie, wyznaczaną na podstawie modeli budynków LoD1 udostępnianych przez Główny Urząd Geodezji i Kartografii \cite{gugik_lod1}. Sposób jej wyznaczania opisano w rozdziale~\ref{chap:implementacja}.
+Otrzymana wartość strat propagacyjnych może zostać następnie wykorzystana w~obliczeniach budżetu łącza ze wzoru~\eqref{linkbudget}. W~pracy wykorzystano gotową implementację modelu w~bibliotece itmlogic \cite{oughton2020}. Profil terenu wyznaczany jest na podstawie numerycznego modelu terenu (NMT) udostępnianego przez Główny Urząd Geodezji i~Kartografii \cite{gugik_nmt}. Jest to model samej powierzchni gruntu, bez roślinności i~zabudowy, o~rozdzielczości 1 m. Symulator odczytuje z~niego wysokości w~punktach oddalonych od siebie o~co najwyżej 30 m (rozdział~\ref{chap:implementacja}), dlatego rzeczywista rozdzielczość profilu jest zwykle wielokrotnie mniejsza od rozdzielczości modelu i~węższe formy terenu mogą zostać pominięte.
 
-\cleardoublepage
+Model Longley-Rice przewidziano dla tras o~długości od 1 do 2000 km, a~biblioteka itmlogic oznacza krótsze trasy kodem ostrzeżenia \cite{oughton2020}. Symulator nie wyklucza takich tras, dlatego dla par węzłów odległych o~mniej niż 1 km wynik jest ekstrapolacją poza zakres modelu. W~weryfikacji uwzględniano pary odległe o~co najmniej 200 m, a~pary krótsze niż 1 km stanowią od 2 do 3\% par w~każdym ze zbiorów danych.
+
+Model Longley-Rice nie uwzględnia pojedynczych budynków, dlatego w~symulatorze uzupełniono go o~stratę dyfrakcyjną na zabudowie, wyznaczaną na podstawie modeli budynków LoD1 (pierwszy poziom szczegółowości, ang. \textit{Level of Detail 1}) udostępnianych przez Główny Urząd Geodezji i~Kartografii \cite{gugik_lod1}. Wybór modelu terenu bez zabudowy jest konsekwencją tej decyzji. Przy profilu wyznaczonym z~modelu pokrycia terenu, obejmującego również dachy budynków, budynki byłyby uwzględnione dwukrotnie: raz jako podniesienie terenu i~drugi raz jako przeszkody. Sposób wyznaczania obu strat opisano w~rozdziale~\ref{chap:implementacja}.
+
+\clearpage
 \chapter{Warstwa logiczna sieci LoRa Mesh}
-    Sieci LoRa Mesh stanowią rodzaj bezprzewodowych sieci kratowych, w których urządzenia wykorzystujące technologię LoRa mogą nie tylko bezpośrednio komunikować się ze sobą, ale również przekazywać dane pomiędzy kolejnymi węzłami. Dzięki temu informacja może zostać dostarczona do urządzenia docelowego poprzez wiele pośrednich węzłów, co pozwala zwiększyć zasięg sieci bez konieczności stosowania centralnej infrastruktury.
+    Sieci LoRa Mesh stanowią rodzaj bezprzewodowych sieci kratowych, w~których urządzenia wykorzystujące technologię LoRa mogą nie tylko bezpośrednio komunikować się ze sobą, ale również przekazywać dane pomiędzy kolejnymi węzłami. Dzięki temu informacja może zostać dostarczona do urządzenia docelowego poprzez wiele pośrednich węzłów, co pozwala zwiększyć zasięg sieci bez konieczności stosowania centralnej infrastruktury.
 
-    W tego typu sieciach szczególne znaczenie ma warstwa logiczna odpowiedzialna za sposób adresowania urządzeń, przekazywania pakietów oraz wyboru kolejnych węzłów na drodze do odbiorcy. Właściwe zaprojektowanie tych mechanizmów pozwala wykorzystać zalety technologii LoRa, takie jak duży zasięg i niewielkie zapotrzebowanie na energię, przy jednoczesnym tworzeniu rozproszonych i odpornych na awarie sieci komunikacyjnych.
+    W~tego typu sieciach szczególne znaczenie ma warstwa logiczna odpowiedzialna za sposób adresowania urządzeń, przekazywania pakietów oraz wyboru kolejnych węzłów na drodze do odbiorcy. Właściwe zaprojektowanie tych mechanizmów pozwala wykorzystać zalety technologii LoRa, takie jak duży zasięg i~niewielkie zapotrzebowanie na energię, przy jednoczesnym tworzeniu rozproszonych i~odpornych na awarie sieci komunikacyjnych.
     
     \section{Popularne rozwiązania LoRa Mesh}
-    Rozwój praktycznych rozwiązań wykorzystujących sieci LoRa Mesh w ostatnich latach doprowadził do powstania kilku otwartych projektów, które umożliwiają budowę zdecentralizowanych sieci komunikacyjnych bez wykorzystania infrastruktury operatorów telekomunikacyjnych. Do najpopularniejszych współczesnych rozwiązań należą przede wszystkim Meshtastic oraz MeshCore.
+    Do najpopularniejszych otwartych projektów sieci LoRa Mesh, działających bez infrastruktury operatorów telekomunikacyjnych, należą Meshtastic oraz MeshCore \cite{meshcore}. Oba wykorzystują tę samą technologię transmisji radiowej, różnią się jednak mechanizmami warstwy logicznej, sposobem przekazywania pakietów i~rodzajami węzłów.
     
-    Meshtastic jest otwartym projektem rozwijanym z myślą o komunikacji poza zasięgiem tradycyjnych sieci telekomunikacyjnych. Wykorzystuje urządzenia wyposażone w moduły LoRa do tworzenia zdecentralizowanej sieci, w której węzły mogą przekazywać informacje pomiędzy sobą. System umożliwia między innymi przesyłanie krótkich wiadomości tekstowych, informacji o położeniu oraz danych telemetrycznych. Istotną cechą rozwiązania jest możliwość korzystania z sieci bez dostępu do Internetu, sieci komórkowej lub innych elementów infrastruktury zewnętrznej \cite{meshtastic_intro}.
+    Meshtastic jest otwartym projektem rozwijanym z~myślą o~komunikacji poza zasięgiem tradycyjnych sieci telekomunikacyjnych. Wykorzystuje urządzenia wyposażone w~moduły LoRa do tworzenia zdecentralizowanej sieci, w~której węzły mogą przekazywać informacje pomiędzy sobą. System umożliwia między innymi przesyłanie krótkich wiadomości tekstowych, informacji o~położeniu oraz danych telemetrycznych. Istotną cechą rozwiązania jest możliwość korzystania z~sieci bez dostępu do Internetu, sieci komórkowej lub innych elementów infrastruktury zewnętrznej \cite{meshtastic_intro}.
     
-    Drugim rozwijanym rozwiązaniem jest MeshCore, które koncentruje się na budowie zdecentralizowanej infrastruktury komunikacyjnej wykorzystującej LoRa. W architekturze MeshCore występują między innymi urządzenia użytkowników oraz węzły pełniące funkcję przekaźników, umożliwiające zwiększenie zasięgu sieci poprzez wielokrotne przekazywanie danych. Projekt rozwija również rozwiązania pozwalające na pracę urządzeń jako samodzielnych komunikatorów oraz integrację z aplikacjami działającymi na komputerach i urządzeniach mobilnych \cite{meshcore}.
+    Niniejsza praca dotyczy sieci Meshtastic, która jest obecnie najbardziej rozpowszechniona i~dla której dostępne są publiczne dane z~działającej sieci, wykorzystane w~rozdziale~\ref{chap:weryfikacja} do weryfikacji symulatora.
     
-    Oba rozwiązania wykorzystują tę samą podstawową technologię transmisji radiowej, jednak różnią się zastosowanymi mechanizmami warstwy logicznej, sposobem przekazywania pakietów oraz organizacją poszczególnych rodzajów węzłów. Niniejsza praca dotyczy sieci Meshtastic, która jest obecnie najbardziej rozpowszechnionym z tych rozwiązań i dla której dostępne są publiczne dane z działającej sieci, wykorzystane w rozdziale~\ref{chap:weryfikacja} do weryfikacji symulatora. W dalszej części pracy przedstawiono mechanizmy warstwy logicznej sieci Meshtastic.
+    \section{Podstawowe zasady działania routingu w~sieciach Meshtastic}
+    \label{sec:routing_meshtastic}
+
+    Routing w~sieci Meshtastic opiera się na zdecentralizowanym przekazywaniu pakietów pomiędzy węzłami znajdującymi się we wzajemnym zasięgu radiowym. W~przeciwieństwie do klasycznych sieci, w~których stosuje się topologię gwiazdy (np. w~LoRaWAN \cite{lorawan104}), w~Meshtastic poszczególne urządzenia samodzielnie podejmują decyzję o~przekazaniu odebranego pakietu. Pozwala to na tworzenie sieci, których działanie nie jest uzależnione od pojedynczego punktu infrastruktury.
     
-    \section{Podstawowe zasady działania routingu w sieciach Meshtastic}
+    Węzeł wysyłający wiadomość nie musi znajdować się bezpośrednio w~zasięgu urządzenia docelowego. Pakiet może zostać przekazany przez kolejne węzły, dzięki czemu komunikacja jest możliwa również pomiędzy urządzeniami oddalonymi od siebie o~więcej niż jeden skok (ang. \textit{hop}). Liczba możliwych przekazań pakietu ograniczana jest limitem skoków (ang. \textit{hop limit}), zmniejszanym przy każdej retransmisji. Mechanizm ten, analogiczny do pola TTL (ang. \textit{Time To Live}) w~sieciach IP, zapobiega nieograniczonemu krążeniu pakietów w~sieci.
 
-    Routing w sieci Meshtastic opiera się na zdecentralizowanym przekazywaniu pakietów pomiędzy węzłami znajdującymi się we wzajemnym zasięgu radiowym. W przeciwieństwie do klasycznych sieci, w których stosuje się topologię gwiazdy (np. w LoRaWAN \cite{lorawan104}), w Meshtastic poszczególne urządzenia samodzielnie podejmują decyzję o przekazaniu odebranego pakietu. Pozwala to na tworzenie sieci, których działanie nie jest uzależnione od pojedynczego punktu infrastruktury.
     
-    Węzeł wysyłający wiadomość nie musi znajdować się bezpośrednio w zasięgu urządzenia docelowego. Pakiet może zostać przekazany przez kolejne węzły, dzięki czemu komunikacja jest możliwa również pomiędzy urządzeniami oddalonymi od siebie o więcej niż jeden skok (ang. \textit{hop}). Liczba możliwych przekazań pakietu ograniczana jest limitem skoków (ang. \textit{hop limit}), zmniejszanym przy każdej retransmisji. Mechanizm ten, analogiczny do pola TTL (ang. \textit{Time To Live}) w sieciach IP, zapobiega nieograniczonemu krążeniu pakietów w sieci. Przykład przekazywania pakietu z limitem skoków równym 3 przedstawiono na rysunku~\ref{rys:hop_limit}.
+    Podstawowym mechanizmem przekazywania pakietów jest zarządzane zalewanie (ang. \textit{managed flooding}) \cite{meshtastic_firmware}. Węzeł, który odebrał pakiet po raz pierwszy i~któremu pozostał niewyczerpany limit skoków, nie nadaje go natychmiast, lecz odczekuje losowy czas. Rozmiar okna rywalizacji \(CW\) wyznaczany jest liniowo na podstawie stosunku sygnału do szumu (SNR, ang. \textit{Signal-to-Noise Ratio}) odebranego pakietu, od \(CW_{min} = 3\) przy \(-20\) dB do \(CW_{max} = 8\) przy 10 dB. Węzeł o~zwykłej roli odczekuje \(2\,CW_{max} + R\) slotów, gdzie \(R\) losowane jest z~przedziału od 0 do \(2^{CW}-1\), a~czas slotu podano we wzorze~\eqref{eq:slot}. Słabszy sygnał oznacza zatem mniejsze okno i~wcześniejszą retransmisję. Pakiet przekazują więc jako pierwsze zwykle węzły odległe od nadawcy, których retransmisja obejmuje największy nowy obszar. Węzeł o~roli ROUTER odczekuje tylko \(R\) slotów, gdzie \(R\) losowane jest z~przedziału od 0 do \(2\,CW-1\), czyli najwyżej 15 slotów. Nadaje zatem przed węzłami o~zwykłej roli, które czekają co najmniej 16 slotów.
 
-    \begin{figure}[ht]
-    \centering
-    \input{rysunki/hop_limit}
-    \caption{Zmniejszanie limitu skoków (HL) przy kolejnych retransmisjach pakietu}
-    \label{rys:hop_limit}
-    \end{figure}
+    Węzeł, który w~czasie oczekiwania usłyszy kopię tego samego pakietu, usuwa własną retransmisję z~kolejki. Ogranicza to liczbę węzłów przekazujących pakiet w~danym obszarze. Reguła ta nie dotyczy ról ROUTER i~ROUTER\_LATE, a~także roli CLIENT\_BASE w~przypadku pakietów obserwowanych węzłów. Kopia z~większą liczbą pozostałych skoków zastępuje pakiet oczekujący w~kolejce. Pole \texttt{relay\_node} w~nagłówku zawiera ostatni bajt numeru węzła, który ostatnio przekazał pakiet. Pojedynczy bajt nie identyfikuje węzła jednoznacznie, ale jest wykorzystywany przez opisany dalej routing wiadomości bezpośrednich oraz w~danych z~sieci do rozpoznania ostatniego węzła przekazującego.
+
+\begin{table}[!t]
+\centering
+\caption{Porównanie ról w~sieci Meshtastic \cite{meshtastic_device}}
+\label{tabela1}
+\begin{tabularx}{\textwidth}{|l|>{\RaggedRight\arraybackslash}X|}
+\hline
+\textbf{Rola} & \textbf{Sposób działania i~zastosowanie} \\
+\hline
+CLIENT & Retransmituje pakiet, jeżeli wcześniej nie zrobił tego żaden inny węzeł. Rola domyślna urządzeń użytkowników, z~aplikacją kliencką lub samodzielnych. \\
+\hline
+CLIENT\_MUTE & Nie przekazuje pakietów innych węzłów. Uczestniczy w~sieci bez obciążania jej retransmisjami. \\
+\hline
+CLIENT\_HIDDEN & Nadaje tylko wtedy, gdy jest to konieczne, ograniczając swoją widoczność, zajętość kanału i~zużycie energii. \\
+\hline
+CLIENT\_BASE & Osobista stacja bazowa w~korzystnym miejscu, np. na dachu. Zawsze retransmituje pakiety od i~do obserwowanych węzłów, pozostałe obsługuje jak CLIENT. \\
+\hline
+ROUTER & Węzeł infrastrukturalny w~strategicznej lokalizacji. Retransmituje każdy pakiet jednokrotnie i~jest widoczny na liście węzłów. \\
+\hline
+ROUTER\_LATE & Retransmituje każdy pakiet jednokrotnie, ale dopiero po pozostałych węzłach. Uzupełnia pokrycie lokalnych skupisk węzłów. \\
+\hline
+REPEATER & Wyłącznie retransmituje pakiety, nie nadaje informacji o~sobie, pozycji ani telemetrii i~nie jest widoczny na liście węzłów. Przestarzała od wersji 2.7.11, zastępowana rolą ROUTER. \\
+\hline
+\end{tabularx}
+\end{table}
+
+    Nadawca pakietu z~żądaniem potwierdzenia wysyła go łącznie najwyżej trzy razy. Dla pakietu rozgłoszeniowego potwierdzeniem jest usłyszenie jego retransmisji przez innego węzła (ang. \textit{implicit ACK}), po którym nadawca rezygnuje z~kolejnych prób. Wiadomość bezpośrednia wymaga natomiast potwierdzenia od odbiorcy.
+
+    Od wersji 2.6 oprogramowania wiadomości bezpośrednie nie muszą być przekazywane przez zalewanie. Pakiet taki zawiera pole \texttt{next\_hop}, czyli ostatni bajt numeru węzła wybranego do jego przekazania. Węzeł przekazuje pakiet tylko wtedy, gdy pole to wskazuje jego lub gdy nie wskazano żadnego węzła. Następny węzeł poznawany jest na podstawie potwierdzenia lub odpowiedzi: węzeł zapamiętuje wartość \texttt{relay\_node} z~odpowiedzi, jeżeli sam brał udział w~przekazaniu pierwotnego pakietu. Węzeł pośredni nadaje pakiet najwyżej dwa razy. Ostatnia próba nadawcy odbywa się znów przez zalewanie, a~zapamiętany następny węzeł jest kasowany, co pozwala zastąpić trasę, która przestała działać. Mechanizm ten dotyczy również zapytań traceroute, które są wiadomościami bezpośrednimi.
     
-    Istotnym elementem routingu Meshtastic jest mechanizm zarządzania retransmisjami. Węzły mogą przekazywać odebrane pakiety dalej, jednak nie każdy odebrany pakiet musi zostać ponownie wysłany. Decyzja o retransmisji zależy między innymi od rodzaju pakietu, jego parametrów oraz informacji posiadanych przez dany węzeł. Wykorzystywane są również mechanizmy pozwalające ograniczyć wielokrotne przekazywanie tego samego pakietu przez różne węzły.
-    
-    W celu usprawnienia przekazywania pakietów i budowy infrastruktury sieci w Meshtastic wprowadzono mechanizm ról. Są one przypisywane poszczególnym węzłom i wpływają na sposób przekazywania pakietów.
-\begin{longtable}{|p{3.6cm}|p{5.2cm}|p{5.2cm}|}
-\caption{Porównanie ról w sieci Meshtastic \cite{meshtastic_device}}
-    \label{tabela1}\\
-    \hline
-    \textbf{Rola} & \textbf{Sposób działania} & \textbf{Zastosowanie} \\
-    \hline
-    \endfirsthead
-    \hline
-    \textbf{Rola} & \textbf{Sposób działania} & \textbf{Zastosowanie} \\
-    \hline
-    \endhead
-    CLIENT &
-    Urządzenie z połączoną aplikacją lub samodzielne urządzenie do przesyłania wiadomości. Retransmituje pakiety, jeżeli wcześniej nie zrobił tego żaden inny węzeł. &
-    Ogólne zastosowanie dla użytkowników komunikujących się za pośrednictwem sieci Meshtastic, z obsługą aplikacji klienckich. \\
-    \hline
-    CLIENT\_MUTE &
-    Urządzenie nie przekazuje pakietów pochodzących od innych urządzeń. &
-    Udział w sieci bez wspierania routingu pakietów, co pozwala ograniczyć obciążenie sieci. \\
-    \hline
-    CLIENT\_HIDDEN &
-    Urządzenie nadaje pakiety tylko wtedy, gdy jest to konieczne, ograniczając swoją widoczność oraz zużycie energii. &
-    Zastosowania wymagające ograniczenia widoczności urządzenia lub zużycia czasu antenowego i energii. \\
-    \hline
-    CLIENT\_BASE &
-    Osobista stacja bazowa, która zawsze retransmituje pakiety pochodzące od lub przeznaczone dla obserwowanych węzłów. Pozostałe pakiety obsługuje jak urządzenie CLIENT. &
-    Stacje bazowe umieszczone w korzystnych lokalizacjach, np. na poddaszu lub dachu, w celu zwiększenia zasięgu własnych urządzeń. \\
-    \hline
-    ROUTER &
-    Węzeł infrastrukturalny zwiększający zasięg sieci poprzez jednokrotną retransmisję każdego pakietu. Jest widoczny na liście węzłów. &
-    Umieszczany w strategicznych lokalizacjach w celu zwiększenia zasięgu sieci. Jest prezentowany w topologii. \\
-    \hline
-    ROUTER\_LATE &
-    Węzeł infrastrukturalny, który retransmituje pakiet jednokrotnie, ale dopiero po pozostałych węzłach. Pozwala zapewnić dodatkowe pokrycie lokalnych skupisk urządzeń. &
-    Stosowany do pokrywania obszarów pozbawionych zasięgu lub zwiększenia niezawodności komunikacji w lokalnych skupiskach węzłów. \\
-    \hline
-    REPEATER &
-    Węzeł infrastrukturalny, który wyłącznie retransmituje pakiety i nie nadaje własnych informacji o węźle, pozycji ani telemetrii. Nie jest widoczny na liście węzłów. Rola oznaczona jako przestarzała w wersji 2.7.11 oprogramowania. &
-    Zwiększanie zasięgu sieci przy minimalnym narzucie. Nadal spotykana w działającej sieci, w nowych instalacjach zastępowana rolą ROUTER. \\
-    \hline
-\end{longtable}
+    W~celu usprawnienia przekazywania pakietów i~budowy infrastruktury sieci w~Meshtastic wprowadzono mechanizm ról. Są one przypisywane poszczególnym węzłom i~wpływają na sposób przekazywania pakietów (tabela~\ref{tabela1}).
 
-Oprócz ról przedstawionych w tabeli firmware udostępnia role przeznaczone dla urządzeń o określonym zastosowaniu: TRACKER i SENSOR, które priorytetowo nadają odpowiednio pozycję i telemetrię, TAK i TAK\_TRACKER do współpracy z aplikacją ATAK oraz LOST\_AND\_FOUND, okresowo rozgłaszającą pozycję urządzenia. Symulator pozwala przypisać węzłowi każdą z tych ról, ponieważ konfiguracja przekazywana jest bezpośrednio do oprogramowania \texttt{meshtasticd}. Wyjątkiem są przestarzałe role REPEATER oraz ROUTER\_CLIENT, które oprogramowanie w wersji 2.7.15 zapisuje jako CLIENT. Zostało to sprawdzone przez ustawienie każdej roli w węźle \texttt{meshtasticd} i odczytanie jej po ponownym uruchomieniu.
-
-\section{Problemy związane z symulacją warstwy logicznej sieci LoRa Mesh}
-
-Symulacja warstwy logicznej sieci LoRa Mesh wiąże się z koniecznością odwzorowania zarówno struktury sieci, jak i mechanizmów odpowiedzialnych za przekazywanie pakietów pomiędzy węzłami. Jednym z podstawowych problemów jest dynamiczny charakter sieci, w której dostępność poszczególnych połączeń zależy od zasięgu radiowego, położenia urządzeń oraz aktualnych warunków propagacyjnych.
-
-Istotnym wyzwaniem jest również odwzorowanie mechanizmów routingu i retransmisji. W rzeczywistym systemie wiele węzłów może odebrać ten sam pakiet i podjąć decyzję o jego dalszym przekazaniu. Symulator musi zatem uwzględniać ograniczenia liczby retransmisji, czas życia pakietów oraz możliwość występowania duplikatów. Pominięcie tych mechanizmów może prowadzić do wyników znacząco odbiegających od zachowania rzeczywistej sieci.
-
-Kolejnym problemem jest modelowanie współdzielenia kanału radiowego. Urządzenia LoRa korzystają ze wspólnego medium, dlatego jednoczesne transmisje mogą prowadzić do kolizji i utraty pakietów. Dokładne odwzorowanie tego zjawiska wymaga uwzględnienia parametrów transmisji, czasu zajęcia kanału oraz wzajemnego oddziaływania nadających węzłów.
-
-Złożoność symulacji rośnie wraz z liczbą węzłów oraz liczbą możliwych ścieżek pomiędzy nimi. Z tego względu istotnym elementem projektowanego modelu jest zachowanie odpowiedniego kompromisu pomiędzy dokładnością odwzorowania rzeczywistej sieci a czasem wykonywania symulacji.
-
-Dodatkowym utrudnieniem jest ciągły rozwój samego protokołu. W działającej sieci pracują jednocześnie węzły z różnymi wersjami oprogramowania, które mogą różnić się sposobem przekazywania pakietów, a model warstwy logicznej opracowany dla jednej wersji szybko traci aktualność.
+Oprócz ról przedstawionych w~tabeli firmware udostępnia role przeznaczone dla urządzeń o~określonym zastosowaniu: TRACKER i~SENSOR, które priorytetowo nadają odpowiednio pozycję i~telemetrię, TAK i~TAK\_TRACKER do współpracy z~aplikacją ATAK oraz LOST\_AND\_FOUND, okresowo rozgłaszającą pozycję urządzenia. Symulator pozwala przypisać węzłowi każdą z~tych ról, ponieważ konfiguracja przekazywana jest bezpośrednio do oprogramowania \texttt{meshtasticd}. Wyjątkiem są przestarzałe role REPEATER oraz ROUTER\_CLIENT, które oprogramowanie w~wersji 2.7.15 zapisuje jako CLIENT. Zostało to sprawdzone przez ustawienie każdej roli w~węźle \texttt{meshtasticd} i~odczytanie jej po ponownym uruchomieniu.
 
 \section{Istniejące narzędzia symulacyjne}
 
-Dostępne narzędzia do symulacji sieci LoRa można podzielić na trzy grupy: symulatory sieci LoRaWAN o topologii gwiazdy, symulatory sieci Meshtastic oraz narzędzia do planowania zasięgu pojedynczych stacji.
+Narzędzia do symulacji sieci LoRa omówione w~tej sekcji można podzielić na trzy grupy: symulatory sieci LoRaWAN o~topologii gwiazdy, symulatory sieci Meshtastic oraz narzędzia do planowania zasięgu pojedynczych stacji.
 
 \subsection{Symulatory sieci LoRaWAN}
 
-Jednym z pierwszych i najczęściej wykorzystywanych symulatorów jest LoRaSim, opracowany przez Bora i współautorów \cite{bor2016}. Jest to symulator zdarzeń dyskretnych napisany w języku Python, przeznaczony do badania skalowalności sieci LoRa. Straty propagacyjne opisywane są modelem logarytmicznym zależnym od odległości, a o kolizji dwóch pakietów decydują ich częstotliwość, współczynnik rozpraszania, wzajemne położenie w czasie oraz różnica mocy, co pozwala odwzorować efekt przechwycenia. Reguły kolizji z LoRaSim zostały przejęte przez wiele późniejszych narzędzi, w tym przez symulator opracowany w niniejszej pracy.
+Jednym z~pierwszych i~najczęściej wykorzystywanych symulatorów jest LoRaSim, opracowany przez Bora i~współautorów \cite{bor2016}. Jest to symulator zdarzeń dyskretnych napisany w~języku Python, przeznaczony do badania skalowalności sieci LoRa. Straty propagacyjne opisywane są modelem logarytmicznym zależnym od odległości, a~o~kolizji dwóch pakietów decydują ich częstotliwość, współczynnik rozpraszania, wzajemne położenie w~czasie oraz różnica mocy, co pozwala odwzorować efekt przechwycenia. Reguły kolizji z~LoRaSim zostały przejęte przez wiele późniejszych narzędzi, w~tym przez symulator opracowany w~niniejszej pracy.
 
-Moduł LoRaWAN dla symulatora ns-3, opracowany na Uniwersytecie w Padwie \cite{magrin2017}, odwzorowuje pełny stos protokołu LoRaWAN: urządzenia końcowe klasy A, bramki z modelem układu odbiorczego obsługującego wiele kanałów jednocześnie oraz serwer sieciowy z mechanizmem adaptacyjnego doboru szybkości transmisji (ADR). Zawiera modele propagacji przeznaczone dla środowiska miejskiego oraz model zużycia energii. Autorzy wykorzystali go do pokazania, że sieć LoRaWAN obejmująca kilka bramek może obsłużyć \(10^4\) urządzeń. Podobny zakres funkcji oferuje FLoRa \cite{slabicki2018}, oparta na symulatorze OMNeT++ i bibliotece INET, która umożliwia symulację sieci od urządzenia końcowego do serwera sieciowego, wraz z mechanizmem ADR i bilansem energii węzłów.
+Moduł LoRaWAN dla symulatora ns-3, opracowany na Uniwersytecie w~Padwie \cite{magrin2017}, odwzorowuje pełny stos protokołu LoRaWAN: urządzenia końcowe klasy A, bramki z~modelem układu odbiorczego obsługującego wiele kanałów jednocześnie oraz serwer sieciowy z~mechanizmem adaptacyjnego doboru szybkości transmisji (ADR). Zawiera modele propagacji przeznaczone dla środowiska miejskiego oraz model zużycia energii. Autorzy wykorzystali go do pokazania, że sieć LoRaWAN obejmująca kilka bramek może obsłużyć \(10^4\) urządzeń. Podobny zakres funkcji oferuje FLoRa \cite{slabicki2018}, oparta na symulatorze OMNeT++ i~bibliotece INET, która umożliwia symulację sieci od urządzenia końcowego do serwera sieciowego, wraz z~mechanizmem ADR i~bilansem energii węzłów.
 
-Narzędzia te dotyczą jednak sieci o topologii gwiazdy, w której urządzenia komunikują się bezpośrednio z bramkami, a pakiety nie są przekazywane pomiędzy urządzeniami. Nie odwzorowują więc retransmisji, limitu skoków ani mechanizmów charakterystycznych dla sieci mesh.
+Narzędzia te dotyczą jednak sieci o~topologii gwiazdy, w~której urządzenia komunikują się bezpośrednio z~bramkami, a~pakiety nie są przekazywane pomiędzy urządzeniami. Nie odwzorowują więc retransmisji, limitu skoków ani mechanizmów charakterystycznych dla sieci mesh.
+
+\subsection{Badania wieloskokowych sieci LoRa}
+
+Sieci wieloskokowe oparte na LoRa są przedmiotem prac naukowych, które dotyczą jednak przede wszystkim protokołów innych niż Meshtastic. Cotrim i~Kleinschmidt \cite{cotrim2020} przeglądają i~klasyfikują propozycje komunikacji wieloskokowej w~LoRaWAN, a~Pueyo Centelles i~współautorzy \cite{centelles2021} omawiają podejścia wieloskokowe i~kratowe dla LoRa i~LoRaWAN. Protokoły routingu dla sieci LoRa Mesh zaproponowali między innymi Lundell i~współautorzy \cite{lundell2018} oraz Pueyo Centelles i~współautorzy \cite{pueyo2024}. Do oceny takich rozwiązań stosowane są symulatory ogólnego przeznaczenia. Protokół JMAC zbadano w~środowisku OMNeT++ \cite{lopez2020}, a~Durand i~Booysen \cite{durand2025} opracowali w~ns-3 model własnej sieci LoRaMesh, uzupełniającej LoRaWAN, w~którym dla węzłów oddalonych od bramki o~ponad 5,8 km średni odsetek dostarczonych pakietów wzrósł z~40,2\% do 73,8\%.
+
+Bezpośrednio sieci Meshtastic dotyczy preprint Hernandeza Ortiza i~współautorów \cite{hernandez2026}, którzy zmierzyli działanie ośmiu presetów modemu na łączu prowadzonym, a~więc bez wpływu propagacji. Prace te modelują własne protokoły lub badają pojedyncze łącza. W~przeglądzie, który nie miał charakteru systematycznego, nie znaleziono pracy łączącej rzeczywiste oprogramowanie Meshtastic z~modelem terenu i~zabudowy oraz porównującej wyniki z~danymi z~działającej sieci.
 
 \subsection{Symulatory sieci Meshtastic}
 
-Jedynym dostępnym narzędziem do symulacji sieci Meshtastic jest Meshtasticator, rozwijany w ramach projektu Meshtastic \cite{meshtasticator}. Udostępnia on dwa tryby pracy.
+Jedynym narzędziem do symulacji sieci Meshtastic, jakie znaleziono w~trakcie przeglądu, jest Meshtasticator, rozwijany w~ramach projektu Meshtastic \cite{meshtasticator}. Udostępnia on dwa tryby pracy.
 
-Tryb symulacji zdarzeń dyskretnych odtwarza w języku Python działanie części radiowej oprogramowania węzła. Jego kod wywodzi się z symulatora LoRaSim. Zaimplementowano w nim między innymi zasady rozgłaszania pakietów (pakiet jest retransmitowany, jeżeli jego limit skoków jest większy od zera, a węzeł nie usłyszał wcześniej retransmisji tego pakietu), losowe lub zależne od SNR opóźnienia nadania oraz retransmisje w przypadku braku niejawnego potwierdzenia. Takie podejście pozwala szybko symulować duże sieci, jednak wymaga ponownej implementacji mechanizmów oprogramowania, które zmieniają się wraz z kolejnymi jego wersjami.
+Tryb symulacji zdarzeń dyskretnych odtwarza w~języku Python działanie części radiowej oprogramowania węzła. Jego kod wywodzi się z~symulatora LoRaSim. Zaimplementowano w~nim między innymi zasady rozgłaszania pakietów (pakiet jest retransmitowany, jeżeli jego limit skoków jest większy od zera, a~węzeł nie usłyszał wcześniej retransmisji tego pakietu), losowe lub zależne od SNR opóźnienia nadania oraz retransmisje w~przypadku braku niejawnego potwierdzenia. Takie podejście pozwala szybko symulować duże sieci, jednak wymaga ponownej implementacji mechanizmów oprogramowania, które zmieniają się wraz z~kolejnymi jego wersjami.
 
-Tryb interaktywny uruchamia wiele instancji rzeczywistego oprogramowania Meshtastic w wersji przeznaczonej dla systemu Linux, z symulowanym modułem radiowym. Skrypt symulatora łączy się z węzłami przez TCP i przekazuje każdą transmisję do węzłów, które według modelu propagacji mogą ją odebrać. Kolizje nie są domyślnie uwzględniane. Ich emulację można włączyć opcją kompilacji oprogramowania węzła. Węzły rozmieszczane są losowo lub ręcznie na wykresie, z określeniem roli, limitu skoków, wysokości i zysku anteny.
+Tryb interaktywny uruchamia wiele instancji rzeczywistego oprogramowania Meshtastic w~wersji przeznaczonej dla systemu Linux, z~symulowanym modułem radiowym. Skrypt symulatora łączy się z~węzłami przez TCP i~przekazuje każdą transmisję do węzłów, które według modelu propagacji mogą ją odebrać. Kolizje nie są domyślnie uwzględniane. Ich emulację można włączyć opcją kompilacji oprogramowania węzła. Węzły rozmieszczane są losowo lub ręcznie na wykresie, z~określeniem roli, limitu skoków, wysokości i~zysku anteny.
 
-W obu trybach dostępne są wyłącznie modele propagacji niezależne od terenu: model logarytmiczny, cztery warianty modelu Okumura-Hata (dla miast małych i średnich, obszarów metropolitalnych, podmiejskich i wiejskich) oraz dwa modele 3GPP dla makrokomórek. Dokumentacja projektu określa je jako przybliżone oszacowanie. Węzły nie mają współrzędnych geograficznych, dlatego nie jest możliwe odtworzenie istniejącej sieci na rzeczywistym terenie.
+W~obu trybach dostępne są wyłącznie modele propagacji niezależne od terenu: model logarytmiczny, cztery warianty modelu Okumura-Hata (dla miast małych i~średnich, obszarów metropolitalnych, podmiejskich i~wiejskich) oraz dwa modele 3GPP dla makrokomórek. Dokumentacja projektu określa je jako przybliżone oszacowanie. Węzły nie mają współrzędnych geograficznych, dlatego nie jest możliwe odtworzenie istniejącej sieci na rzeczywistym terenie.
 
-\subsection{Narzędzia do planowania zasięgu}
-
-Rzeczywiste ukształtowanie terenu uwzględnia natomiast Meshtastic Site Planner \cite{site_planner}. Narzędzie to wyznacza mapę zasięgu pojedynczego węzła modelem Longley-Rice w implementacji z programu SPLAT! \cite{splat}, na podstawie danych wysokościowych SRTM, a zabudowę opisuje jedną średnią wysokością przeszkód. Wynikiem jest mapa przewidywanego poziomu sygnału, przydatna przy wyborze lokalizacji węzła. Narzędzie nie symuluje jednak sieci: nie uwzględnia retransmisji, routingu ani współdzielenia kanału przez wiele nadajników.
-
-\subsection{Podsumowanie}
-
-Porównanie omówionych narzędzi przedstawiono w tabeli~\ref{tab:symulatory}.
-
-\begin{table}[ht]
+\begin{table}[!t]
 \centering
 \caption{Porównanie narzędzi do symulacji sieci LoRa}
 \label{tab:symulatory}
@@ -566,26 +541,30 @@ ns-3 LoRaWAN & gwiazda & LoRaWAN & modele miejskie & tak \\ \hline
 FLoRa & gwiazda & LoRaWAN & logarytmiczna & tak \\ \hline
 Meshtasticator (zdarzenia dyskretne) & mesh & reimplementacja Meshtastic & empiryczne, bez terenu & tak \\ \hline
 Meshtasticator (tryb interaktywny) & mesh & oprogramowanie Meshtastic & empiryczne, bez terenu & opcjonalnie \\ \hline
-Meshtastic Site Planner & -- & brak & ITM, teren SRTM & nie \\ \hline
-Symulator z niniejszej pracy & mesh & oprogramowanie Meshtastic & ITM, teren SRTM, budynki LoD1 & tak \\ \hline
+Meshtastic Site Planner & -- & brak & ITM, teren & nie \\ \hline
+Symulator z~niniejszej pracy & mesh & oprogramowanie Meshtastic & ITM, teren NMT, budynki LoD1 & tak \\ \hline
 \end{tabular}
 \end{table}
 
-Żadne z dostępnych narzędzi nie łączy rzeczywistego oprogramowania węzłów sieci mesh z modelem propagacji uwzględniającym ukształtowanie terenu i zabudowę. Symulatory LoRaWAN nie odwzorowują przekazywania pakietów pomiędzy węzłami, Meshtasticator nie pozwala odtworzyć sieci na rzeczywistym terenie, a Meshtastic Site Planner nie symuluje działania sieci. W dokumentacji tych narzędzi nie opisano również porównania wyników z danymi z działającej sieci Meshtastic. Symulator opracowany w niniejszej pracy wykorzystuje ten sam mechanizm symulowanego modułu radiowego co tryb interaktywny Meshtasticatora, opisany w kolejnej sekcji. Rozszerza go o model propagacji Longley-Rice z danymi o terenie i budynkach, model współdzielenia kanału realizowany poza oprogramowaniem węzła, rozmieszczanie węzłów na mapie oraz kalibrację na danych z rzeczywistej sieci.
+\subsection{Narzędzia do planowania zasięgu}
 
-\section{Symulacja węzła z użyciem meshtasticd}
-\texttt{meshtasticd} jest wersją oprogramowania Meshtastic przeznaczoną dla komputerów z systemem Linux lub macOS, wyposażonych w moduł radiowy LoRa podłączony przez interfejs SPI lub USB \cite{meshtasticd_docs}. Zawiera ona moduł SimRadio, który zastępuje fizyczny moduł radiowy \cite{meshtastic_firmware}. Pozwala to uruchomić węzeł bez żadnego sprzętu radiowego, w izolowanym środowisku, na przykład w kontenerze Docker, a jego transmisje przekazywać do zewnętrznego programu przez interfejs TCP.
+Rzeczywiste ukształtowanie terenu uwzględnia natomiast Meshtastic Site Planner \cite{site_planner}. Narzędzie to wyznacza mapę zasięgu pojedynczego węzła modelem Longley-Rice w~implementacji z~programu SPLAT! \cite{splat}, na podstawie globalnych danych wysokościowych, a~zabudowę opisuje jedną średnią wysokością przeszkód. Wynikiem jest mapa przewidywanego poziomu sygnału, przydatna przy wyborze lokalizacji węzła. Narzędzie nie symuluje jednak sieci: nie uwzględnia retransmisji, routingu ani współdzielenia kanału przez wiele nadajników.
 
-\cleardoublepage
+\subsection{Podsumowanie}
+
+Porównanie omówionych narzędzi przedstawiono w~tabeli~\ref{tab:symulatory}. Żadne z~omówionych narzędzi nie łączy rzeczywistego oprogramowania węzłów sieci mesh z~modelem propagacji uwzględniającym ukształtowanie terenu i~zabudowę. Symulatory LoRaWAN nie odwzorowują przekazywania pakietów pomiędzy węzłami, Meshtasticator nie pozwala odtworzyć sieci na rzeczywistym terenie, a~Meshtastic Site Planner nie symuluje działania sieci. W~dokumentacji tych narzędzi nie opisano również porównania wyników z~danymi z~działającej sieci Meshtastic. Symulator opracowany w~niniejszej pracy wykorzystuje ten sam mechanizm symulowanego modułu radiowego co tryb interaktywny Meshtasticatora, opisany w~sekcji~\ref{sec:architektura}. Rozszerza go o~model propagacji Longley-Rice z~danymi o~terenie i~budynkach pobieranymi automatycznie dla obszaru scenariusza, model współdzielenia kanału realizowany poza oprogramowaniem węzła, rozmieszczanie węzłów na mapie oraz kalibrację na danych z~rzeczywistej sieci.
+
+\clearpage
 \input{rozdzialy/implementacja}
 
-\cleardoublepage
+\clearpage
 \input{rozdzialy/weryfikacja}
 
-\cleardoublepage
-\input{rozdzialy/zakonczenie}
+% Zakończenie bez przejścia na nową stronę: zaczyna się pod końcem rozdziału 4
+\vspace{2\baselineskip}
+{\let\clearpage\relax\input{rozdzialy/zakonczenie}}
 
-    \cleardoublepage
+    \clearpage
     
 
 
@@ -594,62 +573,66 @@ Symulator z niniejszej pracy & mesh & oprogramowanie Meshtastic & ITM, teren SRT
     %-----------------------------------------------------------------------------------
     \begin{thebibliography}{99}
     \addcontentsline{toc}{chapter}{Bibliografia}
-    \bibitem{shannon1949} C. E. Shannon, „Communication in the presence of noise”, \emph{Proceedings of the IRE}, vol. 37, nr 1, s. 10--21, 1949, doi: 10.1109/JRPROC.1949.232969.
-    \bibitem{semtech_an1200_22} Semtech Corporation, \emph{LoRa Modulation Basics}, nota aplikacyjna AN1200.22, wersja 2, maj 2015.
-    \bibitem{okumura1968} Y. Okumura, E. Ohmori, T. Kawano, K. Fukuda, „Field strength and its variability in VHF and UHF land-mobile radio service”, \emph{Review of the Electrical Communication Laboratory}, vol. 16, nr 9--10, s. 825--873, 1968.
-    \bibitem{hata1980} M. Hata, „Empirical formula for propagation loss in land mobile radio services”, \emph{IEEE Transactions on Vehicular Technology}, vol. 29, nr 3, s. 317--325, 1980, doi: 10.1109/T-VT.1980.23859.
+    % Styl bibliografii (każde źródło dostępne w sieci ma link i datę dostępu; kolejność alfabetyczna według nazwiska pierwszego autora
+    % lub nazwy instytucji; prace tego samego autora według tytułu):
+    %   artykuł:    Nazwisko I., Nazwisko I., \emph{Tytuł}, Czasopismo, vol., nr, s., rok, doi.
+    %   referat:    Nazwisko I., \emph{Tytuł}, w: Nazwa konferencji, wydawca, miejsce, s., rok, doi.
+    %   książka:    Nazwisko I., \emph{Tytuł}, wyd., Wydawnictwo, Miejsce, rok, doi.
+    %   raport/norma: Instytucja, \emph{Tytuł}, oznaczenie, miejsce, data.
+    %   źródło online: Autor/Instytucja, \emph{Tytuł}, opis. Dostępne online: URL [dostęp: dd.mm.rrrr].
+    % Kursywą wyłącznie tytuł pracy, pozostałe elementy prostym krojem.
+    \bibitem{abramson1970} Abramson N., \emph{The ALOHA System: another alternative for computer communications}, w: Proceedings of the November 17--19, 1970, Fall Joint Computer Conference (AFIPS '70 Fall), s. 281--285, 1970, doi: 10.1145/1478462.1478502.
+    \bibitem{leaflet} Agafonkin V. i~in., \emph{Leaflet -- an open-source JavaScript library for interactive maps}. Dostępne online: \url{https://leafletjs.com/} [dostęp: 09.10.2026].
+    \bibitem{bor2016} Bor M., Roedig U., Voigt T., Alonso J. M., \emph{Do LoRa Low-Power Wide-Area Networks Scale?}, w: Proceedings of the 19th ACM International Conference on Modeling, Analysis and Simulation of Wireless and Mobile Systems (MSWiM '16), ACM, s. 59--67, 2016, doi: 10.1145/2988287.2989163.
+    \bibitem{brier1950} Brier G. W., \emph{Verification of forecasts expressed in terms of probability}, Monthly Weather Review, vol. 78, nr 1, s. 1--3, 1950, doi: 10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2.
+    \bibitem{cohen1960} Cohen J., \emph{A~coefficient of agreement for nominal scales}, Educational and Psychological Measurement, vol. 20, nr 1, s. 37--46, 1960, doi: 10.1177/001316446002000104.
+    \bibitem{cotrim2020} Cotrim J. R., Kleinschmidt J. H., \emph{LoRaWAN Mesh Networks: A~Review and Classification of Multihop Communication}, Sensors, vol. 20, nr 15, art. 4273, 2020, doi: 10.3390/s20154273.
+    \bibitem{durand2025} Durand T. G., Booysen M. J., \emph{Performance Evaluation of a~Mesh-Topology LoRa Network}, Sensors, vol. 25, nr 5, art. 1602, 2025, doi: 10.3390/s25051602.
+    \bibitem{efron1993} Efron B., Tibshirani R. J., \emph{An Introduction to the Bootstrap}, Chapman \& Hall/CRC, Nowy Jork, 1994, doi: 10.1201/9780429246593.
+    \bibitem{etsi300220} ETSI, \emph{Short Range Devices (SRD) operating in the frequency range 25 MHz to 1 000 MHz; Part 2: Harmonised Standard covering the essential requirements of article 3.2 of Directive 2014/53/EU for access to radio spectrum for non specific radio equipment}, norma EN 300 220-2 V3.2.1, czerwiec 2018. Dostępne online: \url{https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.02.01_60/en_30022002v030201p.pdf} [dostęp: 13.10.2026].
     \bibitem{cost231} European Commission, DG XIII, \emph{COST Action 231: Digital mobile radio towards future generation systems. Final report}, Bruksela, 1999, ISBN 92-828-5416-7.
-    \bibitem{longley1968} A. G. Longley, P. L. Rice, \emph{Prediction of tropospheric radio transmission loss over irregular terrain. A computer method -- 1968}, ESSA Technical Report ERL 79-ITS 67, U.S. Department of Commerce, Environmental Science Services Administration, Boulder, lipiec 1968, doi: 10.70220/d3k87mv1.
-    \bibitem{hufford1982} G. A. Hufford, A. G. Longley, W. A. Kissick, \emph{A Guide to the Use of the ITS Irregular Terrain Model in the Area Prediction Mode}, NTIA Report 82-100, U.S. Department of Commerce, National Telecommunications and Information Administration, kwiecień 1982.
-    \bibitem{oughton2020} E. Oughton, T. Russell, J. Johnson, C. Yardim, J. Kusuma, „itmlogic: The Irregular Terrain Model by Longley and Rice”, \emph{Journal of Open Source Software}, vol. 5, nr 51, art. 2266, 2020, doi: 10.21105/joss.02266.
-    \bibitem{rappaport2002} T. S. Rappaport, \emph{Wireless Communications: Principles and Practice}, wyd. 2, Prentice Hall, Upper Saddle River, 2002.
-    \bibitem{neskovic2000} A. Nešković, N. Nešković, G. Paunović, „Modern approaches in modeling of mobile radio systems propagation environment”, \emph{IEEE Communications Surveys}, vol. 3, nr 3, s. 2--12, 2000, doi: 10.1109/COMST.2000.5340727.
-    \bibitem{farr2007} T. G. Farr i in., „The Shuttle Radar Topography Mission”, \emph{Reviews of Geophysics}, vol. 45, nr 2, RG2004, 2007, doi: 10.1029/2005RG000183.
+    \bibitem{fawcett2006} Fawcett T., \emph{An introduction to ROC analysis}, Pattern Recognition Letters, vol. 27, nr 8, s. 861--874, 2006, doi: 10.1016/j.patrec.2005.10.010.
+    \bibitem{gugik_lod1} Główny Urząd Geodezji i~Kartografii, \emph{Modele 3D budynków LoD1}, dane otwarte, licencja CC BY 4.0. Dostępne online: \url{https://www.geoportal.gov.pl/pl/dane/modele-3d-budynkow/} [dostęp: 16.12.2026].
+    \bibitem{gugik_prg} Główny Urząd Geodezji i~Kartografii, \emph{Państwowy Rejestr Granic -- usługa WFS granic administracyjnych}. Dostępne online: \url{https://mapy.geoportal.gov.pl/wss/service/PZGIK/PRG/WFS/AdministrativeBoundaries} [dostęp: 12.10.2026].
+    \bibitem{gugik_nmt} Główny Urząd Geodezji i~Kartografii, \emph{Usługa udostępniania wysokości z~numerycznego modelu terenu (GetHByPointList)}. Dostępne online: \url{https://services.gugik.gov.pl/nmt/} [dostęp: 12.10.2026].
+    \bibitem{hata1980} Hata M., \emph{Empirical formula for propagation loss in land mobile radio services}, IEEE Transactions on Vehicular Technology, vol. 29, nr 3, s. 317--325, 1980, doi: 10.1109/T-VT.1980.23859.
+    \bibitem{hernandez2026} Hernandez Ortiz G. A., Quiroz Puentes E. S., Rugeles J. J., \emph{Resilience Analysis in Off-Grid LoRa Mesh Networks: Evaluation of Meshtastic Profiles in Long-Range Propagation Scenarios}, preprint arXiv:2605.17063, 2026. Dostępne online: \url{https://arxiv.org/abs/2605.17063} [dostęp: 09.11.2026].
+    \bibitem{hufford1982} Hufford G. A., Longley A. G., Kissick W. A., \emph{A~Guide to the Use of the ITS Irregular Terrain Model in the Area Prediction Mode}, NTIA Report 82-100, U.S. Department of Commerce, National Telecommunications and Information Administration, kwiecień 1982. Dostępne online: \url{https://its.ntia.gov/publications/download/82-100_ocr.pdf} [dostęp: 13.10.2026].
+    \bibitem{influxdb} InfluxData, \emph{InfluxDB 2 Documentation}. Dostępne online: \url{https://docs.influxdata.com/influxdb/v2/} [dostęp: 09.10.2026].
+    \bibitem{itu_p526} International Telecommunication Union, \emph{Recommendation ITU-R P.526-15: Propagation by diffraction}, Genewa, październik 2019. Dostępne online: \url{https://www.itu.int/rec/R-REC-P.526-15-201910-I/en} [dostęp: 13.10.2026].
+    \bibitem{kleinrock1975} Kleinrock L., Tobagi F. A., \emph{Packet switching in radio channels: Part I~-- Carrier sense multiple-access modes and their throughput-delay characteristics}, IEEE Transactions on Communications, vol. 23, nr 12, s. 1400--1416, 1975, doi: 10.1109/TCOM.1975.1092768.
+    \bibitem{longley1968} Longley A. G., Rice P. L., \emph{Prediction of tropospheric radio transmission loss over irregular terrain. A~computer method -- 1968}, ESSA Technical Report ERL 79-ITS 67, U.S. Department of Commerce, Environmental Science Services Administration, Boulder, lipiec 1968, doi: 10.70220/d3k87mv1.
+    \bibitem{lorawan104} LoRa Alliance, \emph{LoRaWAN L2 1.0.4 Specification (TS001-1.0.4)}, październik 2020. Dostępne online: \url{https://resources.lora-alliance.org/technical-specifications/ts001-1-0-4-lorawan-l2-1-0-4-specification} [dostęp: 13.10.2026].
+    \bibitem{lorastats} lorastats.pl, \emph{Statystyki polskiej sieci Meshtastic}, API danych z~ostatnich 24 godzin, pobieranych codziennie od 16 do 27 października 2026 roku. Dostępne online: \url{https://lorastats.pl/API} [dostęp: 27.10.2026].
+    \bibitem{lopez2020} López Escobar J. J., Gil-Castiñeira F., Díaz Redondo R. P., \emph{JMAC Protocol: A~Cross-Layer Multi-Hop Protocol for LoRa}, Sensors, vol. 20, nr 23, art. 6893, 2020, doi: 10.3390/s20236893.
+    \bibitem{lundell2018} Lundell D., Hedberg A., Nyberg C., Fitzgerald E., \emph{A~Routing Protocol for LoRa Mesh Networks}, w: 2018 IEEE 19th International Symposium on ,,A~World of Wireless, Mobile and Multimedia Networks'' (WoWMoM), s. 14--19, 2018, doi: 10.1109/WoWMoM.2018.8449743.
+    \bibitem{splat} Magliacane J. A., \emph{SPLAT! An RF Signal Propagation, Loss, And Terrain analysis tool}, wersja 1.4.2. Dostępne online: \url{https://www.qsl.net/kd2bd/splat.html} [dostęp: 09.10.2026].
+    \bibitem{magrin2017} Magrin D., Centenaro M., Vangelista L., \emph{Performance evaluation of LoRa networks in a~smart city scenario}, w: 2017 IEEE International Conference on Communications (ICC), Paryż, s. 1--7, 2017, doi: 10.1109/ICC.2017.7996384.
+    \bibitem{meshcore} MeshCore, \emph{MeshCore -- lightweight multi-hop LoRa mesh}. Dostępne online: \url{https://github.com/meshcore-dev/MeshCore} [dostęp: 11.10.2026].
     \bibitem{meshtastic_device} Meshtastic, \emph{Device Configuration}. Dostępne online: \url{https://meshtastic.org/docs/configuration/radio/device/} [dostęp: 03.09.2026].
     \bibitem{meshtastic_intro} Meshtastic, \emph{Introduction}. Dostępne online: \url{https://meshtastic.org/docs/introduction/} [dostęp: 11.10.2026].
-    \bibitem{meshcore} MeshCore, \emph{MeshCore -- lightweight multi-hop LoRa mesh}. Dostępne online: \url{https://github.com/meshcore-dev/MeshCore} [dostęp: 11.10.2026].
-    \bibitem{lorawan104} LoRa Alliance, \emph{LoRaWAN L2 1.0.4 Specification (TS001-1.0.4)}, październik 2020.
-    \bibitem{bor2016} M. Bor, U. Roedig, T. Voigt, J. M. Alonso, „Do LoRa Low-Power Wide-Area Networks Scale?”, w: \emph{Proceedings of the 19th ACM International Conference on Modeling, Analysis and Simulation of Wireless and Mobile Systems (MSWiM '16)}, ACM, s. 59--67, 2016, doi: 10.1145/2988287.2989163.
-    \bibitem{magrin2017} D. Magrin, M. Centenaro, L. Vangelista, „Performance evaluation of LoRa networks in a smart city scenario”, w: \emph{2017 IEEE International Conference on Communications (ICC)}, Paryż, s. 1--7, 2017, doi: 10.1109/ICC.2017.7996384.
-    \bibitem{slabicki2018} M. Slabicki, G. Premsankar, M. Di Francesco, „Adaptive configuration of LoRa networks for dense IoT deployments”, w: \emph{NOMS 2018 -- IEEE/IFIP Network Operations and Management Symposium}, Taipei, s. 1--9, 2018, doi: 10.1109/NOMS.2018.8406255.
-    \bibitem{meshtasticator} Meshtastic, \emph{Meshtasticator -- Discrete-event and interactive simulator for Meshtastic}. Dostępne online: \url{https://github.com/meshtastic/Meshtasticator} [dostęp: 09.10.2026].
+    \bibitem{meshtastic_firmware} Meshtastic, \emph{Meshtastic Firmware}, wersja 2.7.15, pliki \texttt{src/platform/portduino/SimRadio.cpp}, \texttt{src/mesh/RadioInterface.cpp}, \texttt{src/mesh/SX126xInterface.cpp}, \texttt{src/mesh/Router.cpp}, \texttt{src/mesh/FloodingRouter.cpp}, \texttt{src/mesh/NextHopRouter.cpp}, \texttt{src/mesh/ReliableRouter.cpp}, \texttt{src/mesh/PhoneAPI.cpp}, \texttt{src/platform/portduino/PortduinoGlue.cpp}, \texttt{src/airtime.cpp}. Dostępne online: \url{https://github.com/meshtastic/firmware} [dostęp: 09.10.2026].
     \bibitem{site_planner} Meshtastic, \emph{Meshtastic Site Planner}. Dostępne online: \url{https://github.com/meshtastic/meshtastic-site-planner} [dostęp: 09.10.2026].
-    \bibitem{splat} J. A. Magliacane, \emph{SPLAT! An RF Signal Propagation, Loss, And Terrain analysis tool}, wersja 1.4.2. Dostępne online: \url{https://www.qsl.net/kd2bd/splat.html} [dostęp: 09.10.2026].
+    \bibitem{meshtasticator} Meshtastic, \emph{Meshtasticator -- Discrete-event and interactive simulator for Meshtastic}. Dostępne online: \url{https://github.com/meshtastic/Meshtasticator} [dostęp: 09.10.2026].
     \bibitem{meshtasticd_docs} Meshtastic, \emph{meshtasticd -- Linux Native}. Dostępne online: \url{https://meshtastic.org/docs/meshtasticd/} [dostęp: 11.10.2026].
-    \bibitem{fastapi} S. Ramírez, \emph{FastAPI}. Dostępne online: \url{https://fastapi.tiangolo.com/} [dostęp: 09.10.2026].
-    \bibitem{leaflet} V. Agafonkin i in., \emph{Leaflet -- an open-source JavaScript library for interactive maps}. Dostępne online: \url{https://leafletjs.com/} [dostęp: 09.10.2026].
-    \bibitem{influxdb} InfluxData, \emph{InfluxDB 2 Documentation}. Dostępne online: \url{https://docs.influxdata.com/influxdb/v2/} [dostęp: 09.10.2026].
-    \bibitem{etsi300220} ETSI, \emph{EN 300 220-2 V3.2.1: Short Range Devices (SRD) operating in the frequency range 25 MHz to 1 000 MHz; Part 2: Harmonised Standard covering the essential requirements of article 3.2 of Directive 2014/53/EU for access to radio spectrum for non specific radio equipment}, czerwiec 2018.
-    \bibitem{meshtastic_firmware} Meshtastic, \emph{Meshtastic Firmware}, wersja 2.7.15, pliki \texttt{src/platform/portduino/SimRadio.cpp}, \texttt{src/mesh/RadioInterface.cpp}, \texttt{src/mesh/SX126xInterface.cpp}, \texttt{src/mesh/Router.cpp}, \texttt{src/airtime.cpp}. Dostępne online: \url{https://github.com/meshtastic/firmware} [dostęp: 09.10.2026].
-    \bibitem{gugik_lod1} Główny Urząd Geodezji i Kartografii, \emph{Modele 3D budynków LoD1}, dane otwarte, licencja CC BY 4.0. Dostępne online: \url{https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD1/2024/} [dostęp: 07.10.2026].
-    \bibitem{itu_p526} International Telecommunication Union, \emph{Recommendation ITU-R P.526-15: Propagation by diffraction}, Genewa, październik 2019.
-    \bibitem{sx1262} Semtech Corporation, \emph{SX1261/2 Long Range, Low Power, sub-GHz RF Transceiver}, karta katalogowa. Dostępne online: \url{https://www.semtech.com/products/wireless-rf/lora-connect/sx1262} [dostęp: 09.10.2026].
-    \bibitem{semtech_an1200_13} Semtech Corporation, \emph{SX1272/3/6/7/8: LoRa Modem Designer's Guide}, nota aplikacyjna AN1200.13, wersja 1, lipiec 2013.
-    \bibitem{lorastats} lorastats.pl, \emph{Statystyki polskiej sieci Meshtastic}, API danych z ostatnich 24 godzin. Dostępne online: \url{https://lorastats.pl/API} [dostęp: 07.10.2026].
+    \bibitem{meshtastic_position} Meshtastic, \emph{Position Configuration}. Dostępne online: \url{https://meshtastic.org/docs/configuration/radio/position/} [dostęp: 13.10.2026].
     \bibitem{meshtastic_protobufs} Meshtastic, \emph{Protobufs}, plik \texttt{meshtastic/mesh.proto}, pole \texttt{Position.precision\_bits}. Dostępne online: \url{https://github.com/meshtastic/protobufs} [dostęp: 07.10.2026].
-    \bibitem{efron1993} B. Efron, R. J. Tibshirani, \emph{An Introduction to the Bootstrap}, Chapman \& Hall, Nowy Jork, 1993, doi: 10.1201/9780429246593.
-    \bibitem{brier1950} G. W. Brier, „Verification of forecasts expressed in terms of probability”, \emph{Monthly Weather Review}, vol. 78, nr 1, s. 1--3, 1950, doi: 10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2.
-    \bibitem{naeini2015} M. P. Naeini, G. F. Cooper, M. Hauskrecht, „Obtaining well calibrated probabilities using Bayesian binning”, w: \emph{Proceedings of the 29th AAAI Conference on Artificial Intelligence}, vol. 29, nr 1, s. 2901--2907, 2015, doi: 10.1609/aaai.v29i1.9602.
-    \bibitem{cox1958} D. R. Cox, „Two further applications of a model for binary regression”, \emph{Biometrika}, vol. 45, nr 3--4, s. 562--565, 1958, doi: 10.1093/biomet/45.3-4.562.
-    \bibitem{cohen1960} J. Cohen, „A coefficient of agreement for nominal scales”, \emph{Educational and Psychological Measurement}, vol. 20, nr 1, s. 37--46, 1960, doi: 10.1177/001316446002000104.
-    \bibitem{wilcoxon1945} F. Wilcoxon, „Individual comparisons by ranking methods”, \emph{Biometrics Bulletin}, vol. 1, nr 6, s. 80--83, 1945, doi: 10.2307/3001968.
-    \bibitem{abramson1970} N. Abramson, „The ALOHA System: another alternative for computer communications”, w: \emph{Proceedings of the November 17--19, 1970, Fall Joint Computer Conference (AFIPS '70 Fall)}, s. 281--285, 1970, doi: 10.1145/1478462.1478502.
-    \bibitem{kleinrock1975} L. Kleinrock, F. A. Tobagi, „Packet switching in radio channels: Part I -- Carrier sense multiple-access modes and their throughput-delay characteristics”, \emph{IEEE Transactions on Communications}, vol. 23, nr 12, s. 1400--1416, 1975, doi: 10.1109/TCOM.1975.1092768.
+    \bibitem{neskovic2000} Nešković A., Nešković N., Paunović G., \emph{Modern approaches in modeling of mobile radio systems propagation environment}, IEEE Communications Surveys, vol. 3, nr 3, s. 2--12, 2000, doi: 10.1109/COMST.2000.5340727.
+    \bibitem{okumura1968} Okumura Y., Ohmori E., Kawano T., Fukuda K., \emph{Field strength and its variability in VHF and UHF land-mobile radio service}, Review of the Electrical Communication Laboratory, vol. 16, nr 9--10, s. 825--873, 1968.
+    \bibitem{oughton2020} Oughton E., Russell T., Johnson J., Yardim C., Kusuma J., \emph{itmlogic: The Irregular Terrain Model by Longley and Rice}, Journal of Open Source Software, vol. 5, nr 51, art. 2266, 2020, doi: 10.21105/joss.02266.
+    \bibitem{centelles2021} Pueyo Centelles R., Freitag F., Meseguer R., Navarro L., \emph{Beyond the Star of Stars: An Introduction to Multihop and Mesh for LoRa and LoRaWAN}, IEEE Pervasive Computing, vol. 20, nr 2, s. 63--72, 2021, doi: 10.1109/MPRV.2021.3063443.
+    \bibitem{pueyo2024} Pueyo Centelles R., Meseguer R., Freitag F., Baig Viñas R., Navarro L., \emph{A~Minimalistic Distance-Vector Routing Protocol for LoRa Mesh Networks}, IEEE Access, vol. 12, s. 128941--128962, 2024, doi: 10.1109/ACCESS.2024.3443605.
+    \bibitem{fastapi} Ramírez S., \emph{FastAPI}. Dostępne online: \url{https://fastapi.tiangolo.com/} [dostęp: 09.10.2026].
+    \bibitem{rappaport2002} Rappaport T. S., \emph{Wireless Communications: Principles and Practice}, wyd. 2, Prentice Hall, Upper Saddle River, 2002.
+    \bibitem{semtech_about} Semtech Corporation, \emph{The Evolution of Semtech Corporation: Innovation Across Analog, Connectivity and Protection Technologies}. Dostępne online: \url{https://www.semtech.com/about} [dostęp: 09.11.2026].
+    \bibitem{semtech_an1200_22} Semtech Corporation, \emph{LoRa Modulation Basics}, nota aplikacyjna AN1200.22, wersja 2, maj 2015. Dostępne online: \url{https://www.stderr.nl/static/files/Hardware/Electronics/LoRa/AN1200.22.pdf} [dostęp: 13.10.2026].
+    \bibitem{sx1262} Semtech Corporation, \emph{SX1261/2 Long Range, Low Power, sub-GHz RF Transceiver}, karta katalogowa. Dostępne online: \url{https://www.semtech.com/products/wireless-rf/lora-connect/sx1262} [dostęp: 09.10.2026].
+    \bibitem{semtech_an1200_13} Semtech Corporation, \emph{SX1272/3/6/7/8: LoRa Modem Designer's Guide}, nota aplikacyjna AN1200.13, wersja 1, lipiec 2013. Dostępne online: \url{https://www.mouser.com/pdfdocs/semtech-lora-modem-design.pdf} [dostęp: 13.10.2026].
+    \bibitem{shannon1949} Shannon C. E., \emph{Communication in the presence of noise}, Proceedings of the IRE, vol. 37, nr 1, s. 10--21, 1949, doi: 10.1109/JRPROC.1949.232969.
+    \bibitem{slabicki2018} Slabicki M., Premsankar G., Di Francesco M., \emph{Adaptive configuration of LoRa networks for dense IoT deployments}, w: NOMS 2018 -- IEEE/IFIP Network Operations and Management Symposium, Taipei, s. 1--9, 2018, doi: 10.1109/NOMS.2018.8406255.
 	\end{thebibliography}
-    \cleardoublepage
+    \clearpage
 
-    %-----------------------------------------------------------------------------------
-    %                            SPISY RYSUNKÓW/TABEL
-    %-----------------------------------------------------------------------------------
-    \renewcommand{\listfigurename}{\LARGE Spis rysunków}
-    \addcontentsline{toc}{chapter}{Spis rysunków}
-    \listoffigures
-    \cleardoublepage
-
-    \renewcommand{\listtablename}{\LARGE Spis tabel}
-    \addcontentsline{toc}{chapter}{Spis tabel}
-    \listoftables
-    \cleardoublepage
 
     %-----------------------------------------------------------------------------------
     %                            DODATKI/ANEKSY
@@ -663,14 +646,14 @@ Symulator z niniejszej pracy & mesh & oprogramowanie Meshtastic & ITM, teren SRT
     %-----------------------------------------------------------------------------------
 	
 
-    \cleardoublepage
+    \clearpage
 	\include{Streszczenie}
     \thispagestyle{empty}
 
     %-----------------------------------------------------------------------------------
     %                            TABELA GENAI
     %-----------------------------------------------------------------------------------
-    \cleardoublepage
+    \clearpage
 	\include{tabela_genai} %obowiązkowe dla studentów wybierających tematy od semestru letniego 2024/2025, pozostali mogą usunąć
 	
 	\end{document}
