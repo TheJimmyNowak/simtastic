@@ -1,0 +1,42 @@
+--- a/latex/Praca_inzynierska.tex	2026-12-16 09:15:27.414868213 +0100
++++ b/latex/Praca_inzynierska.tex	2026-12-16 09:15:27.417283057 +0100
+@@ -117,14 +117,14 @@
+ \ifthenelse{\equal{\chapterstyletype}{classic}}{
+   % Styl: Rozdział X (na górze), tytuł pod spodem
+   \titleformat{\chapter}[display]
+-    {\normalfont\fontsize{16}{20}\selectfont\bfseries\RaggedRight}
++    {\cfttoctitlefont\RaggedRight}
+     {\chaptertitlename\ \thechapter} % np. "Rozdział 1"
+     {0pt}
+     {}
+ }{%
+   % Styl: X. Tytuł rozdziału (inline) z wiszącym wcięciem i wyrównaniem wielowierszowym
+   \titleformat{\chapter}[block]
+-    {\normalfont\fontsize{16}{20}\selectfont\bfseries\RaggedRight}
++    {\cfttoctitlefont\RaggedRight}
+     {}
+     {0pt}
+     {%
+@@ -137,7 +137,7 @@
+ 
+ % Styl rozdziału bez numeru (dla Bibliografii, Streszczenia itd.)
+ \titleformat{name=\chapter, numberless}[block]
+-  {\normalfont\fontsize{16}{20}\selectfont\bfseries\RaggedRight}
++  {\cfttoctitlefont\RaggedRight}
+   {}
+   {0pt}
+   {\hangindent=1em\hangafter=1}
+@@ -167,7 +167,12 @@
+ % - lewy margines       = 0pt (brak wcięcia)
+ % - odstęp przed tytułem = 0pt (brak pustego miejsca na górze)
+ % - odstęp po tytule     = \baselineskip (dokładnie jeden wiersz odstępu przed tekstem)
+-\titlespacing*{\chapter}{0pt}{-22pt}{\baselineskip}
++% Krój, wielkość i odstęp od góry tytułów rozdziałów są takie same jak w tytule spisu treści (tocloft);
++% -20.75pt kompensuje dodatkowy odstęp, który titlesec wstawia nad tytułem rozdziału.
++\newlength{\chaptertopskip}
++\setlength{\chaptertopskip}{\cftbeforetoctitleskip}
++\addtolength{\chaptertopskip}{-20.75pt}
++\titlespacing*{\chapter}{0pt}{\chaptertopskip}{\baselineskip}
+ 
+ 
+ %definicje, twierdzenia,...
