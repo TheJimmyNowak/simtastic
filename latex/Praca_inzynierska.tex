@@ -492,7 +492,7 @@ REPEATER & Wyłącznie retransmituje pakiety, nie nadaje informacji o~sobie, poz
 \end{tabularx}
 \end{table}
 
-    Nadawca pakietu z~żądaniem potwierdzenia wysyła go łącznie najwyżej trzy razy. Dla pakietu rozgłoszeniowego potwierdzeniem jest usłyszenie jego retransmisji przez innego węzła (ang. \textit{implicit ACK}), po którym nadawca rezygnuje z~kolejnych prób. Wiadomość bezpośrednia wymaga natomiast potwierdzenia od odbiorcy.
+    Nadawca pakietu z~żądaniem potwierdzenia wysyła go łącznie najwyżej trzy razy. Dla pakietu rozgłoszeniowego potwierdzeniem jest usłyszenie jego retransmisji przez inny węzeł (ang. \textit{implicit ACK}), po której nadawca rezygnuje z~kolejnych prób. Wiadomość bezpośrednia wymaga natomiast potwierdzenia od odbiorcy.
 
     Od wersji 2.6 oprogramowania wiadomości bezpośrednie nie muszą być przekazywane przez zalewanie. Pakiet taki zawiera pole \texttt{next\_hop}, czyli ostatni bajt numeru węzła wybranego do jego przekazania. Węzeł przekazuje pakiet tylko wtedy, gdy pole to wskazuje jego lub gdy nie wskazano żadnego węzła. Następny węzeł poznawany jest na podstawie potwierdzenia lub odpowiedzi: węzeł zapamiętuje wartość \texttt{relay\_node} z~odpowiedzi, jeżeli sam brał udział w~przekazaniu pierwotnego pakietu. Węzeł pośredni nadaje pakiet najwyżej dwa razy. Ostatnia próba nadawcy odbywa się znów przez zalewanie, a~zapamiętany następny węzeł jest kasowany, co pozwala zastąpić trasę, która przestała działać. Mechanizm ten dotyczy również zapytań traceroute, które są wiadomościami bezpośrednimi.
     
